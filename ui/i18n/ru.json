@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "Это больше мест в инвентаре, чем в любом сохранении, которое точно загружается.",
 "Slots that hold something other than a stash bag stay as they are.": "Места, где лежит не сумка для добычи, остаются как есть.",
 "Trunks filled. Save your edits to write them.": "Багажники заполнены. Сохраните изменения, чтобы записать их.",
-"The bag that suits the loot": "Сумка, подходящая к добыче"
+"The bag that suits the loot": "Сумка, подходящая к добыче",
+"Pending deposits": "Ожидающие поступления",
+"From": "От",
+"Description": "Описание",
+"Amount": "Сумма",
+"Unknown payer": "Неизвестный плательщик",
+"Added by Save Garage": "Добавлено Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Поступления, которые есть в этом сохранении сейчас, от новых к старым. Код стоит вместо имени, которое Save Garage пока не знает."
 }

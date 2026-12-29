@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "São mais espaços de inventário do que qualquer save que se sabe que carrega.",
 "Slots that hold something other than a stash bag stay as they are.": "Espaços com algo que não seja uma bolsa ficam como estão.",
 "Trunks filled. Save your edits to write them.": "Porta-malas cheios. Salve as edições para gravar.",
-"The bag that suits the loot": "A bolsa que combina com a mercadoria"
+"The bag that suits the loot": "A bolsa que combina com a mercadoria",
+"Pending deposits": "Depósitos pendentes",
+"From": "De",
+"Description": "Descrição",
+"Amount": "Valor",
+"Unknown payer": "Pagador desconhecido",
+"Added by Save Garage": "Adicionado pelo Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Os depósitos que este save tem agora, do mais novo para o mais antigo. Um código representa um nome que o Save Garage ainda não conhece."
 }

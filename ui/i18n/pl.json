@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "To więcej miejsc w ekwipunku niż w jakimkolwiek zapisie, o którym wiadomo, że się wczytuje.",
 "Slots that hold something other than a stash bag stay as they are.": "Miejsca z czymś innym niż torba na łup pozostają bez zmian.",
 "Trunks filled. Save your edits to write them.": "Bagażniki napełnione. Zapisz zmiany, aby je zapisać w pliku.",
-"The bag that suits the loot": "Torba pasująca do łupu"
+"The bag that suits the loot": "Torba pasująca do łupu",
+"Pending deposits": "Oczekujące wpłaty",
+"From": "Od",
+"Description": "Opis",
+"Amount": "Kwota",
+"Unknown payer": "Nieznany płatnik",
+"Added by Save Garage": "Dodane przez Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Wpłaty, które ten zapis ma teraz, od najnowszej. Kod oznacza nazwę, której Save Garage jeszcze nie zna."
 }

@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "Bu, yüklendiği bilinen tüm kayıtlardan daha fazla envanter yuvası demek.",
 "Slots that hold something other than a stash bag stay as they are.": "Ganimet çantası dışında bir şey olan yuvalar olduğu gibi kalır.",
 "Trunks filled. Save your edits to write them.": "Bagajlar dolduruldu. Yazmak için düzenlemelerini kaydet.",
-"The bag that suits the loot": "Ganimete uygun çanta"
+"The bag that suits the loot": "Ganimete uygun çanta",
+"Pending deposits": "Bekleyen yatırmalar",
+"From": "Gönderen",
+"Description": "Açıklama",
+"Amount": "Tutar",
+"Unknown payer": "Bilinmeyen ödeyen",
+"Added by Save Garage": "Save Garage ekledi",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Bu kaydın şu anda tuttuğu yatırmalar, en yeniden eskiye. Kod, Save Garage’ın henüz bilmediği bir adın yerine geçer."
 }

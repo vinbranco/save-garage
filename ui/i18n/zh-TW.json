@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "這比任何已知能載入的存檔佔用的物品欄格子都多。",
 "Slots that hold something other than a stash bag stay as they are.": "裝有贓物袋以外物品的格子保持不變。",
 "Trunks filled. Save your edits to write them.": "後車廂已裝滿。儲存修改即可寫入。",
-"The bag that suits the loot": "適合該戰利品的袋子"
+"The bag that suits the loot": "適合該戰利品的袋子",
+"Pending deposits": "待入帳存款",
+"From": "來自",
+"Description": "說明",
+"Amount": "金額",
+"Unknown payer": "未知付款人",
+"Added by Save Garage": "由 Save Garage 新增",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "此存檔目前的存款，最新的在前。代碼代表 Save Garage 尚不知道的名稱。"
 }

@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "Số ô kho đồ này nhiều hơn mọi bản lưu được biết là tải được.",
 "Slots that hold something other than a stash bag stay as they are.": "Những ô chứa thứ khác ngoài túi chiến lợi phẩm được giữ nguyên.",
 "Trunks filled. Save your edits to write them.": "Đã chất đầy cốp xe. Hãy lưu chỉnh sửa để ghi lại.",
-"The bag that suits the loot": "Túi hợp với chiến lợi phẩm"
+"The bag that suits the loot": "Túi hợp với chiến lợi phẩm",
+"Pending deposits": "Khoản gửi đang chờ",
+"From": "Từ",
+"Description": "Mô tả",
+"Amount": "Số tiền",
+"Unknown payer": "Người trả không rõ",
+"Added by Save Garage": "Do Save Garage thêm",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Các khoản gửi bản lưu này đang có, mới nhất trước. Mã thay cho tên mà Save Garage chưa biết."
 }

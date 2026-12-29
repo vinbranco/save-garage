@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "Dit zijn meer inventarisplekken dan in elke save waarvan bekend is dat hij laadt.",
 "Slots that hold something other than a stash bag stay as they are.": "Vakken met iets anders dan een buittas blijven zoals ze zijn.",
 "Trunks filled. Save your edits to write them.": "Kofferbakken gevuld. Sla je wijzigingen op om ze te schrijven.",
-"The bag that suits the loot": "De tas die bij de buit past"
+"The bag that suits the loot": "De tas die bij de buit past",
+"Pending deposits": "Stortingen in behandeling",
+"From": "Van",
+"Description": "Omschrijving",
+"Amount": "Bedrag",
+"Unknown payer": "Onbekende betaler",
+"Added by Save Garage": "Toegevoegd door Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "De stortingen die deze save nu bevat, de nieuwste eerst. Een code staat voor een naam die Save Garage nog niet kent."
 }

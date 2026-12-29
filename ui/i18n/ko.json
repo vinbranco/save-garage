@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "불러올 수 있다고 알려진 어떤 저장보다 인벤토리 칸이 많습니다.",
 "Slots that hold something other than a stash bag stay as they are.": "전리품 가방이 아닌 것이 든 칸은 그대로 둡니다.",
 "Trunks filled. Save your edits to write them.": "트렁크를 채웠습니다. 기록하려면 편집을 저장하세요.",
-"The bag that suits the loot": "전리품에 맞는 가방"
+"The bag that suits the loot": "전리품에 맞는 가방",
+"Pending deposits": "대기 중인 입금",
+"From": "보낸 사람",
+"Description": "설명",
+"Amount": "금액",
+"Unknown payer": "알 수 없는 지급인",
+"Added by Save Garage": "Save Garage가 추가함",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "이 저장에 지금 있는 입금을 최신순으로 보여 줍니다. 코드는 Save Garage가 아직 모르는 이름을 나타냅니다."
 }

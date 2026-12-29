@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "هذه خانات مخزون أكثر من أي حفظ معروف أنه يُحمَّل.",
 "Slots that hold something other than a stash bag stay as they are.": "الخانات التي فيها شيء غير حقيبة غنائم تبقى كما هي.",
 "Trunks filled. Save your edits to write them.": "امتلأت الصناديق. احفظ تعديلاتك لكتابتها.",
-"The bag that suits the loot": "الحقيبة المناسبة للغنيمة"
+"The bag that suits the loot": "الحقيبة المناسبة للغنيمة",
+"Pending deposits": "الإيداعات المعلقة",
+"From": "من",
+"Description": "الوصف",
+"Amount": "المبلغ",
+"Unknown payer": "دافع غير معروف",
+"Added by Save Garage": "أضافه Save Garage",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "الإيداعات الموجودة في هذا الحفظ الآن، الأحدث أولًا. يمثل الرمز اسمًا لا يعرفه Save Garage بعد."
 }

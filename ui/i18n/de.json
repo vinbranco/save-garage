@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "Das sind mehr Inventarplätze als bei jedem Spielstand, der bekanntermaßen lädt.",
 "Slots that hold something other than a stash bag stay as they are.": "Plätze mit etwas anderem als einer Beutetasche bleiben, wie sie sind.",
 "Trunks filled. Save your edits to write them.": "Kofferräume gefüllt. Speichere deine Änderungen, um sie zu schreiben.",
-"The bag that suits the loot": "Die Tasche, die zur Beute passt"
+"The bag that suits the loot": "Die Tasche, die zur Beute passt",
+"Pending deposits": "Ausstehende Einzahlungen",
+"From": "Von",
+"Description": "Beschreibung",
+"Amount": "Betrag",
+"Unknown payer": "Unbekannter Zahler",
+"Added by Save Garage": "Von Save Garage hinzugefügt",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "Die Einzahlungen, die dieser Spielstand jetzt enthält, die neuesten zuerst. Ein Code steht für einen Namen, den Save Garage noch nicht kennt."
 }

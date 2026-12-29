@@ -12638,5 +12638,12 @@
 "This is more inventory slots than any save known to load.": "読み込めると確認されているどのセーブよりも多いインベントリスロット数です。",
 "Slots that hold something other than a stash bag stay as they are.": "スタッシュバッグ以外のものが入ったスロットはそのまま残ります。",
 "Trunks filled. Save your edits to write them.": "トランクを満たしました。書き込むには編集を保存してください。",
-"The bag that suits the loot": "戦利品に合ったバッグ"
+"The bag that suits the loot": "戦利品に合ったバッグ",
+"Pending deposits": "保留中の入金",
+"From": "送金元",
+"Description": "説明",
+"Amount": "金額",
+"Unknown payer": "不明な支払人",
+"Added by Save Garage": "Save Garageが追加",
+"The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.": "このセーブに今ある入金を新しい順に表示します。コードはSave Garageがまだ知らない名前を表します。"
 }
