@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 samochód stoi w garażu.",
 "{0} cars are parked in a garage.": "Samochody stojące w garażu: {0}.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Dla nich zapis nie przechowuje paliwa, brudu ani uszkodzeń, więc nie ma czego zmieniać.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Każdy samochód tutaj jest w świecie gry, więc jego paliwo, brud i uszkodzenia są w zapisie."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Każdy samochód tutaj jest w świecie gry, więc jego paliwo, brud i uszkodzenia są w zapisie.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Karta Lucia i Jason podnosi siłę Lucii do poziomu {0}, a Jasona do poziomu {1}. Ostatni poziom Jasona musi przyjść z siłowni w grze, bo poziom {2} wpisany do zapisu utyka."
 }

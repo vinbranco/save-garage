@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 araba garajda park hâlinde.",
 "{0} cars are parked in a garage.": "{0} araba garajda park hâlinde.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Bunlar için kayıtta yakıt, kir veya hasar tutulmaz; bu yüzden değiştirilecek bir şey yok.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Buradaki her araba oyun dünyasında; bu yüzden yakıtı, kiri ve hasarı kayıtta."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Buradaki her araba oyun dünyasında; bu yüzden yakıtı, kiri ve hasarı kayıtta.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia ve Jason sekmesi Lucia’nın gücünü {0}. seviyeye, Jason’ınkini {1}. seviyeye çıkarır. Jason’ın son seviyesi oyundaki spor salonundan gelmelidir, çünkü kayda yazılan {2}. seviye takılıp kalır."
 }

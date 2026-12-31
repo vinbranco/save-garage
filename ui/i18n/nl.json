@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 auto staat in een garage.",
 "{0} cars are parked in a garage.": "{0} auto’s staan in een garage.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Daarvoor bewaart de save geen brandstof, vuil of schade, dus er valt niets te wijzigen.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Elke auto hier is buiten in de wereld, dus brandstof, vuil en schade staan in de save."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Elke auto hier is buiten in de wereld, dus brandstof, vuil en schade staan in de save.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Het tabblad Lucia en Jason brengt Lucia’s kracht naar niveau {0} en die van Jason naar niveau {1}. Jasons laatste niveau moet uit de sportschool in de game komen, omdat een niveau {2} dat in de savegame is geschreven vastloopt."
 }

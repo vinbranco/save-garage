@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 Auto steht in einer Garage.",
 "{0} cars are parked in a garage.": "{0} Autos stehen in einer Garage.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Für diese speichert der Spielstand weder Tank noch Schmutz oder Schäden, also gibt es nichts zu ändern.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Jedes Auto hier ist draußen in der Welt, daher stehen Tank, Schmutz und Schäden im Spielstand."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Jedes Auto hier ist draußen in der Welt, daher stehen Tank, Schmutz und Schäden im Spielstand.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Der Tab „Lucia und Jason“ bringt Lucias Stärke auf Stufe {0} und Jasons auf Stufe {1}. Jasons letzte Stufe muss im Spiel aus dem Fitnessstudio kommen, weil eine in den Spielstand geschriebene Stufe {2} hängen bleibt."
 }

@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 coche está aparcado en un garaje.",
 "{0} cars are parked in a garage.": "{0} coches están aparcados en un garaje.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "De esos la partida no guarda combustible, suciedad ni daños, así que no hay nada que cambiar.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Todos los coches de aquí están en el mundo del juego, así que su combustible, suciedad y daños están en la partida."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Todos los coches de aquí están en el mundo del juego, así que su combustible, suciedad y daños están en la partida.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "La pestaña Lucia y Jason lleva la fuerza de Lucia al nivel {0} y la de Jason al nivel {1}. El último nivel de Jason tiene que venir del gimnasio en el juego, porque un nivel {2} escrito en la partida se queda atascado."
 }

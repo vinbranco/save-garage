@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 輛車停在車庫裡。",
 "{0} cars are parked in a garage.": "{0} 輛車停在車庫裡。",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "存檔不保存這些車的油量、髒污和損壞，所以沒有可改的內容。",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "這裡的每輛車都在遊戲世界中，所以油量、髒污和損壞都在存檔裡。"
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "這裡的每輛車都在遊戲世界中，所以油量、髒污和損壞都在存檔裡。",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia 和 Jason 頁把 Lucia 的力量提到 {0} 級，Jason 的提到 {1} 級。Jason 的最後一級必須在遊戲裡的健身房練出來，因為寫進存檔的 {2} 級會卡住。"
 }

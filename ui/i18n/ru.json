@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 машина стоит в гараже.",
 "{0} cars are parked in a garage.": "Машин в гараже: {0}.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Для них сохранение не хранит топливо, грязь и повреждения, поэтому менять нечего.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Все машины здесь находятся в мире игры, поэтому их топливо, грязь и повреждения есть в сохранении."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Все машины здесь находятся в мире игры, поэтому их топливо, грязь и повреждения есть в сохранении.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Вкладка «Лусия и Джейсон» поднимает силу Лусии до уровня {0}, а силу Джейсона до уровня {1}. Последний уровень Джейсона должен прийти из спортзала в игре, потому что уровень {2}, записанный в сохранение, застревает."
 }

@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 autó garázsban parkol.",
 "{0} cars are parked in a garage.": "{0} autó garázsban parkol.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Ezeknél a mentés nem tárol üzemanyagot, koszt vagy sérülést, így nincs mit módosítani.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Itt minden autó kint van a világban, így az üzemanyaga, a kosza és a sérülései a mentésben vannak."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Itt minden autó kint van a világban, így az üzemanyaga, a kosza és a sérülései a mentésben vannak.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "A Lucia és Jason lap Lucia erejét {0}. szintre, Jasonét {1}. szintre állítja. Jason utolsó szintjét a játék edzőtermében kell megszerezni, mert a mentésbe írt {2}. szint elakadhat."
 }

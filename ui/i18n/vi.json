@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "1 xe đang đỗ trong gara.",
 "{0} cars are parked in a garage.": "{0} xe đang đỗ trong gara.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Bản lưu không giữ nhiên liệu, bụi bẩn hay hư hỏng của những xe đó, nên không có gì để thay đổi.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Mọi xe ở đây đều đang ở ngoài thế giới, nên nhiên liệu, bụi bẩn và hư hỏng có trong bản lưu."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Mọi xe ở đây đều đang ở ngoài thế giới, nên nhiên liệu, bụi bẩn và hư hỏng có trong bản lưu.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Tab Lucia và Jason lấy sức mạnh của Lucia để thăng cấp cho {0} và Jason để thăng cấp cho {1}. Cấp độ cuối cùng của Jason phải đến từ phòng tập thể dục trong trò chơi, vì cấp độ {2} được ghi vào tệp lưu bị kẹt."
 }

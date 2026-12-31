@@ -12884,5 +12884,6 @@
 "1 car is parked in a garage.": "차 1대가 차고에 주차되어 있어요.",
 "{0} cars are parked in a garage.": "차 {0}대가 차고에 주차되어 있어요.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "그 차들은 세이브에 연료, 먼지, 손상이 저장되지 않아서 바꿀 것이 없어요.",
-"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "여기 있는 차는 모두 게임 세계에 나와 있어서 연료, 먼지, 손상이 세이브에 있어요."
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "여기 있는 차는 모두 게임 세계에 나와 있어서 연료, 먼지, 손상이 세이브에 있어요.",
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia와 Jason 탭은 Lucia의 근력을 레벨 {0}까지, Jason의 근력을 레벨 {1}까지 올려요. Jason의 마지막 레벨은 게임 속 헬스장에서 올려야 해요. 세이브에 써 넣은 레벨 {2}는 멈춘 채로 남기 때문이에요."
 }
