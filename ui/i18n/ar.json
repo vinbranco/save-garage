@@ -13081,5 +13081,9 @@
 "Changing these does not add or take money.": "تغييرها لا يضيف مالًا ولا يأخذه.",
 "A counter from the game’s own stats screens.": "عدّاد من شاشات إحصاءات اللعبة نفسها.",
 "A record of money you spent or lost.": "سجل للمال الذي أنفقته أو خسرته.",
-"Changing it does not add or take money.": "تغييره لا يضيف مالًا ولا يأخذه."
+"Changing it does not add or take money.": "تغييره لا يضيف مالًا ولا يأخذه.",
+"Name in the game": "الاسم في اللعبة",
+"Renamed when you save": "سيُعاد تسميته عند الحفظ",
+"Name in the game changes what the wardrobe shows.": "يغيّر الاسم في اللعبة ما تعرضه خزانة الملابس.",
+"The game keeps no text of your own there, so pick one of its names.": "لا تحتفظ اللعبة هناك بنص من كتابتك، لذلك اختر أحد أسمائها."
 }

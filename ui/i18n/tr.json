@@ -13081,5 +13081,9 @@
 "Changing these does not add or take money.": "Bunları değiştirmek para eklemez veya almaz.",
 "A counter from the game’s own stats screens.": "Oyunun kendi istatistik ekranlarından bir sayaç.",
 "A record of money you spent or lost.": "Harcadığın veya kaybettiğin paranın bir kaydı.",
-"Changing it does not add or take money.": "Bunu değiştirmek para eklemez veya almaz."
+"Changing it does not add or take money.": "Bunu değiştirmek para eklemez veya almaz.",
+"Name in the game": "Oyundaki ad",
+"Renamed when you save": "Kaydedince yeniden adlandırılır",
+"Name in the game changes what the wardrobe shows.": "Oyundaki ad, gardıropta görüneni değiştirir.",
+"The game keeps no text of your own there, so pick one of its names.": "Oyun orada kendi yazdığın metni tutmaz, bu yüzden adlarından birini seç."
 }

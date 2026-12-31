@@ -13081,5 +13081,9 @@
 "Changing these does not add or take money.": "Их изменение не добавляет и не отнимает деньги.",
 "A counter from the game’s own stats screens.": "Счётчик с экранов статистики самой игры.",
 "A record of money you spent or lost.": "Запись о потраченных или потерянных деньгах.",
-"Changing it does not add or take money.": "Её изменение не добавляет и не отнимает деньги."
+"Changing it does not add or take money.": "Её изменение не добавляет и не отнимает деньги.",
+"Name in the game": "Название в игре",
+"Renamed when you save": "Переименуется при сохранении",
+"Name in the game changes what the wardrobe shows.": "Название в игре меняет то, что показывает гардероб.",
+"The game keeps no text of your own there, so pick one of its names.": "Игра не хранит там свой текст, поэтому выбери одно из её названий."
 }
