@@ -12717,5 +12717,13 @@
 "Ready-made version of the game": "نسخة جاهزة من اللعبة",
 "Ordinary car": "سيارة عادية",
 "Use Add to my garage: it goes to a free spot of a standard garage.": "استخدم «أضف إلى مرأبي»: ستذهب إلى مكان فارغ في مرآب عادي.",
-"Turn on Experimental at the top of this tab to put one of these in this spot.": "فعّل الوضع التجريبي أعلى هذا التبويب لوضع إحداها في هذا المكان."
+"Turn on Experimental at the top of this tab to put one of these in this spot.": "فعّل الوضع التجريبي أعلى هذا التبويب لوضع إحداها في هذا المكان.",
+"This is the last car the game has in use, so it can’t be removed or replaced.": "هذه آخر سيارة تستخدمها اللعبة، لذلك لا يمكن إزالتها أو استبدالها.",
+"Get into another car in the game, save, then download the save again.": "اركب سيارة أخرى في اللعبة، واحفظ، ثم نزّل الحفظ من جديد.",
+"The game keeps a list of the cars in use, and it can’t be left empty.": "تحتفظ اللعبة بقائمة السيارات المستخدمة، ولا يمكن أن تصبح فارغة.",
+"The car in use can’t be removed": "لا يمكن إزالة السيارة المستخدمة",
+"Picked to be removed or replaced: {0}.": "المختارة للإزالة أو الاستبدال: {0}.",
+"Your edits take out every one of these cars. Keep at least one:": "تعديلاتك تزيل كل هذه السيارات. أبقِ واحدة على الأقل:",
+"It stays in the save.": "تبقى في الحفظ.",
+"A car in use stays now, so this can be saved.": "تبقى الآن سيارة مستخدمة، لذلك يمكن الحفظ."
 }
