@@ -12950,5 +12950,7 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "A Nappal később előreállítja a játék óráját, ahogy az alvás is: a várakozási idők és az árufeltöltések lejárnak, de az erőnlét, az éhség és az energia is csökkenhet.",
 "Bikini": "Bikini",
 "Boxer briefs": "Boxeralsó",
-"Workout clothes": "Edzőruha"
+"Workout clothes": "Edzőruha",
+"Set to zero": "Nullázás",
+"Already zero": "Már nulla"
 }

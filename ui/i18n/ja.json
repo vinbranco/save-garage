@@ -12950,5 +12950,7 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "「何日後」は、眠ったときと同じようにゲームの時計を進めます。待ち時間や補充は終わりますが、体力づくり、食事、エネルギーも下がることがあります。",
 "Bikini": "ビキニ",
 "Boxer briefs": "ボクサーブリーフ",
-"Workout clothes": "トレーニングウェア"
+"Workout clothes": "トレーニングウェア",
+"Set to zero": "ゼロにする",
+"Already zero": "すでにゼロ"
 }

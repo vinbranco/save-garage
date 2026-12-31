@@ -12950,5 +12950,7 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Dni później przesuwa zegar gry do przodu, tak jak sen: kończą się czasy oczekiwania i uzupełniania, a kondycja, jedzenie i energia też mogą spaść.",
 "Bikini": "Bikini",
 "Boxer briefs": "Bokserki",
-"Workout clothes": "Strój treningowy"
+"Workout clothes": "Strój treningowy",
+"Set to zero": "Wyzeruj",
+"Already zero": "Już zero"
 }

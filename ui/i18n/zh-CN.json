@@ -12953,5 +12953,7 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "“几天后”会像睡觉一样把游戏时钟往前拨：冷却和补货会结束，体能、食物和精力也可能下降。",
 "Bikini": "比基尼",
 "Boxer briefs": "平角内裤",
-"Workout clothes": "健身服"
+"Workout clothes": "健身服",
+"Set to zero": "归零",
+"Already zero": "已经是零"
 }

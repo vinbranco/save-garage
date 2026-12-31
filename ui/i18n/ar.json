@@ -12950,5 +12950,7 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "الأيام اللاحقة تقدّم ساعة اللعبة كما يفعل النوم: تنتهي فترات الانتظار وإعادة التعبئة، وقد تنخفض اللياقة والطعام والطاقة أيضًا.",
 "Bikini": "بيكيني",
 "Boxer briefs": "سروال داخلي",
-"Workout clothes": "ملابس التمرين"
+"Workout clothes": "ملابس التمرين",
+"Set to zero": "تصفير",
+"Already zero": "صفر بالفعل"
 }

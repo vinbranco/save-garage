@@ -12950,5 +12950,7 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "«Дней спустя» переводит часы игры вперёд, как сон: ожидание и пополнение заканчиваются, но форма, еда и энергия тоже могут упасть.",
 "Bikini": "Бикини",
 "Boxer briefs": "Боксеры",
-"Workout clothes": "Спортивная одежда"
+"Workout clothes": "Спортивная одежда",
+"Set to zero": "Обнулить",
+"Already zero": "Уже ноль"
 }

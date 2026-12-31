@@ -12950,5 +12950,7 @@
 "Days later moves the game’s clock forward, as sleeping does: cooldowns and restocks run out, and fitness, food and energy can drop too.": "Gün sonra, uyumak gibi oyunun saatini ileri alır: beklemeler ve yenilenmeler biter; kondisyon, yemek ve enerji de düşebilir.",
 "Bikini": "Bikini",
 "Boxer briefs": "Boxer",
-"Workout clothes": "Antrenman kıyafeti"
+"Workout clothes": "Antrenman kıyafeti",
+"Set to zero": "Sıfırla",
+"Already zero": "Zaten sıfır"
 }
