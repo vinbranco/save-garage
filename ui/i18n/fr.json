@@ -12885,5 +12885,18 @@
 "{0} cars are parked in a garage.": "{0} voitures sont garées dans un garage.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Pour elles, la sauvegarde ne garde ni carburant, ni saleté, ni dégâts : il n’y a donc rien à changer.",
 "Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Toutes les voitures ici sont dans le monde du jeu : leur carburant, leur saleté et leurs dégâts sont dans la sauvegarde.",
-"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "L’onglet Lucia et Jason porte la force de Lucia au niveau {0} et celle de Jason au niveau {1}. Le dernier niveau de Jason doit venir de la salle de sport dans le jeu, car un niveau {2} écrit dans la sauvegarde reste bloqué."
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "L’onglet Lucia et Jason porte la force de Lucia au niveau {0} et celle de Jason au niveau {1}. Le dernier niveau de Jason doit venir de la salle de sport dans le jeu, car un niveau {2} écrit dans la sauvegarde reste bloqué.",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "Un clic pour la force, le cardio et la concentration, les barres de santé, d’endurance, de corps à corps et de concentration, la jauge spéciale, les compétences à 60, la santé et l’armure.",
+"Health and armour are shared by both.": "La santé et l’armure sont communes aux deux.",
+"Max both": "Les deux au max",
+"Max Lucia": "Lucia au max",
+"Max Jason": "Jason au max",
+"Max the relationship": "Relation au max",
+"All at the top": "Tout est au maximum",
+"1 change to make": "1 modification à faire",
+"{0} changes to make": "{0} modifications à faire",
+"Can’t be changed in this save": "Impossible à modifier dans cette sauvegarde",
+"The story has locked the relationship.": "L’histoire a verrouillé la relation.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "La mettre au max passe outre, et elle peut rebaisser jusqu’à ce que tu rejoues le final.",
+"At this point in the story the relationship goes up to {0}.": "À ce stade de l’histoire, la relation monte jusqu’à {0}."
 }

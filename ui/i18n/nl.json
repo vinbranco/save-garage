@@ -12885,5 +12885,18 @@
 "{0} cars are parked in a garage.": "{0} auto’s staan in een garage.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Daarvoor bewaart de save geen brandstof, vuil of schade, dus er valt niets te wijzigen.",
 "Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Elke auto hier is buiten in de wereld, dus brandstof, vuil en schade staan in de save.",
-"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Het tabblad Lucia en Jason brengt Lucia’s kracht naar niveau {0} en die van Jason naar niveau {1}. Jasons laatste niveau moet uit de sportschool in de game komen, omdat een niveau {2} dat in de savegame is geschreven vastloopt."
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Het tabblad Lucia en Jason brengt Lucia’s kracht naar niveau {0} en die van Jason naar niveau {1}. Jasons laatste niveau moet uit de sportschool in de game komen, omdat een niveau {2} dat in de savegame is geschreven vastloopt.",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "Eén klik voor kracht, cardio en focus, de gezondheids-, uithoudings-, melee- en focusbalk, de speciale meter, vaardigheden naar 60, gezondheid en pantser.",
+"Health and armour are shared by both.": "Gezondheid en pantser worden door beiden gedeeld.",
+"Max both": "Beiden op max.",
+"Max Lucia": "Lucia op max.",
+"Max Jason": "Jason op max.",
+"Max the relationship": "Relatie op max.",
+"All at the top": "Alles op het hoogste niveau",
+"1 change to make": "1 wijziging te doen",
+"{0} changes to make": "{0} wijzigingen te doen",
+"Can’t be changed in this save": "Kan in deze save niet worden gewijzigd",
+"The story has locked the relationship.": "Het verhaal heeft de relatie vergrendeld.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "Op max zetten omzeilt dat, en ze kan weer dalen tot je de finale opnieuw speelt.",
+"At this point in the story the relationship goes up to {0}.": "Op dit punt in het verhaal gaat de relatie tot {0}."
 }

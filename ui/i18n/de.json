@@ -12885,5 +12885,18 @@
 "{0} cars are parked in a garage.": "{0} Autos stehen in einer Garage.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Für diese speichert der Spielstand weder Tank noch Schmutz oder Schäden, also gibt es nichts zu ändern.",
 "Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Jedes Auto hier ist draußen in der Welt, daher stehen Tank, Schmutz und Schäden im Spielstand.",
-"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Der Tab „Lucia und Jason“ bringt Lucias Stärke auf Stufe {0} und Jasons auf Stufe {1}. Jasons letzte Stufe muss im Spiel aus dem Fitnessstudio kommen, weil eine in den Spielstand geschriebene Stufe {2} hängen bleibt."
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Der Tab „Lucia und Jason“ bringt Lucias Stärke auf Stufe {0} und Jasons auf Stufe {1}. Jasons letzte Stufe muss im Spiel aus dem Fitnessstudio kommen, weil eine in den Spielstand geschriebene Stufe {2} hängen bleibt.",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "Ein Klick für Stärke, Cardio und Fokus, die Gesundheits-, Ausdauer-, Nahkampf- und Fokusleiste, die Spezialanzeige, Fähigkeiten auf 60, Gesundheit und Panzerung.",
+"Health and armour are shared by both.": "Gesundheit und Panzerung teilen sich beide.",
+"Max both": "Beide auf Max.",
+"Max Lucia": "Lucia auf Max.",
+"Max Jason": "Jason auf Max.",
+"Max the relationship": "Beziehung auf Max.",
+"All at the top": "Alles auf dem Höchstwert",
+"1 change to make": "1 Änderung möglich",
+"{0} changes to make": "{0} Änderungen möglich",
+"Can’t be changed in this save": "In diesem Spielstand nicht änderbar",
+"The story has locked the relationship.": "Die Story hat die Beziehung gesperrt.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "Auf Max. setzen umgeht das, und sie kann wieder sinken, bis du das Finale noch einmal spielst.",
+"At this point in the story the relationship goes up to {0}.": "An dieser Stelle der Story geht die Beziehung bis {0}."
 }

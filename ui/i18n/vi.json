@@ -12885,5 +12885,18 @@
 "{0} cars are parked in a garage.": "{0} xe đang đỗ trong gara.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Bản lưu không giữ nhiên liệu, bụi bẩn hay hư hỏng của những xe đó, nên không có gì để thay đổi.",
 "Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Mọi xe ở đây đều đang ở ngoài thế giới, nên nhiên liệu, bụi bẩn và hư hỏng có trong bản lưu.",
-"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Tab Lucia và Jason lấy sức mạnh của Lucia để thăng cấp cho {0} và Jason để thăng cấp cho {1}. Cấp độ cuối cùng của Jason phải đến từ phòng tập thể dục trong trò chơi, vì cấp độ {2} được ghi vào tệp lưu bị kẹt."
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Tab Lucia và Jason lấy sức mạnh của Lucia để thăng cấp cho {0} và Jason để thăng cấp cho {1}. Cấp độ cuối cùng của Jason phải đến từ phòng tập thể dục trong trò chơi, vì cấp độ {2} được ghi vào tệp lưu bị kẹt.",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "Một lần nhấp cho sức mạnh, tim mạch và sự tập trung, các thanh sức khỏe, sức chịu đựng, cận chiến và tập trung, đồng hồ đặc biệt, kỹ năng lên 60, sức khỏe và giáp.",
+"Health and armour are shared by both.": "Sức khỏe và giáp dùng chung cho cả hai.",
+"Max both": "Tối đa cả hai",
+"Max Lucia": "Tối đa Lucia",
+"Max Jason": "Tối đa Jason",
+"Max the relationship": "Tối đa mối quan hệ",
+"All at the top": "Tất cả đã ở mức cao nhất",
+"1 change to make": "Có 1 thay đổi cần làm",
+"{0} changes to make": "Có {0} thay đổi cần làm",
+"Can’t be changed in this save": "Không thể thay đổi trong bản lưu này",
+"The story has locked the relationship.": "Cốt truyện đã khóa mối quan hệ.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "Tăng tối đa sẽ bỏ qua khóa này, và nó có thể giảm lại cho đến khi bạn chơi lại phần kết.",
+"At this point in the story the relationship goes up to {0}.": "Ở thời điểm này của cốt truyện, mối quan hệ lên đến {0}."
 }

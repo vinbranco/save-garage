@@ -12885,5 +12885,18 @@
 "{0} cars are parked in a garage.": "{0}台がガレージに駐車中です。",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "駐車中の車の燃料・汚れ・損傷はセーブデータに残らないため、変更するものはありません。",
 "Every car here is out in the world, so its fuel, dirt and damage are in the save.": "ここの車はすべてゲーム内の世界に出ているため、燃料・汚れ・損傷がセーブデータにあります。",
-"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "LuciaとJasonタブではLuciaの筋力をレベル{0}まで、Jasonの筋力をレベル{1}まで上げます。Jasonの最後のレベルはゲーム内のジムで上げる必要があります。セーブデータに書き込んだレベル{2}は止まったままになるためです。"
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "LuciaとJasonタブではLuciaの筋力をレベル{0}まで、Jasonの筋力をレベル{1}まで上げます。Jasonの最後のレベルはゲーム内のジムで上げる必要があります。セーブデータに書き込んだレベル{2}は止まったままになるためです。",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "ワンクリックで、筋力・カーディオ・集中力、体力・スタミナ・近接・集中力のバー、スペシャルメーター、スキル60、体力、アーマーを最大にします。",
+"Health and armour are shared by both.": "体力とアーマーは2人で共通です。",
+"Max both": "2人とも最大",
+"Max Lucia": "Luciaを最大",
+"Max Jason": "Jasonを最大",
+"Max the relationship": "関係を最大",
+"All at the top": "すべて最大です",
+"1 change to make": "変更1件",
+"{0} changes to make": "変更{0}件",
+"Can’t be changed in this save": "このセーブデータでは変更できません",
+"The story has locked the relationship.": "ストーリーが関係をロックしています。",
+"Max it out overrides that, and it can go down again until you replay the finale.": "最大にするとこのロックが外れ、フィナーレをもう一度プレイするまで下がることがあります。",
+"At this point in the story the relationship goes up to {0}.": "ストーリーのこの時点では、関係の上限は{0}です。"
 }

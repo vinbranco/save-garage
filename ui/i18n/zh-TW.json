@@ -12885,5 +12885,18 @@
 "{0} cars are parked in a garage.": "{0} 輛車停在車庫裡。",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "存檔不保存這些車的油量、髒污和損壞，所以沒有可改的內容。",
 "Every car here is out in the world, so its fuel, dirt and damage are in the save.": "這裡的每輛車都在遊戲世界中，所以油量、髒污和損壞都在存檔裡。",
-"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia 和 Jason 頁把 Lucia 的力量提到 {0} 級，Jason 的提到 {1} 級。Jason 的最後一級必須在遊戲裡的健身房練出來，因為寫進存檔的 {2} 級會卡住。"
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia 和 Jason 頁把 Lucia 的力量提到 {0} 級，Jason 的提到 {1} 級。Jason 的最後一級必須在遊戲裡的健身房練出來，因為寫進存檔的 {2} 級會卡住。",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "一鍵把力量、有氧和專注，生命值、體力、近戰和專注條，特殊能力槽，技能（到 60），生命值和護甲全部調滿。",
+"Health and armour are shared by both.": "生命值和護甲由兩人共用。",
+"Max both": "兩人全滿",
+"Max Lucia": "Lucia 全滿",
+"Max Jason": "Jason 全滿",
+"Max the relationship": "關係調滿",
+"All at the top": "全部已是最高",
+"1 change to make": "有 1 項可改",
+"{0} changes to make": "有 {0} 項可改",
+"Can’t be changed in this save": "此存檔中無法變更",
+"The story has locked the relationship.": "劇情鎖定了關係。",
+"Max it out overrides that, and it can go down again until you replay the finale.": "調滿會略過這個鎖定，在你重玩最終任務之前它可能再次下降。",
+"At this point in the story the relationship goes up to {0}.": "在劇情的這個階段，關係最高到 {0}。"
 }

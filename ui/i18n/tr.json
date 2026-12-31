@@ -12885,5 +12885,18 @@
 "{0} cars are parked in a garage.": "{0} araba garajda park hâlinde.",
 "For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Bunlar için kayıtta yakıt, kir veya hasar tutulmaz; bu yüzden değiştirilecek bir şey yok.",
 "Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Buradaki her araba oyun dünyasında; bu yüzden yakıtı, kiri ve hasarı kayıtta.",
-"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia ve Jason sekmesi Lucia’nın gücünü {0}. seviyeye, Jason’ınkini {1}. seviyeye çıkarır. Jason’ın son seviyesi oyundaki spor salonundan gelmelidir, çünkü kayda yazılan {2}. seviye takılıp kalır."
+"The Lucia and Jason tab takes Lucia’s strength to level {0} and Jason’s to level {1}. Jason’s last level has to come from the gym in the game, because a level {2} written into the save gets stuck.": "Lucia ve Jason sekmesi Lucia’nın gücünü {0}. seviyeye, Jason’ınkini {1}. seviyeye çıkarır. Jason’ın son seviyesi oyundaki spor salonundan gelmelidir, çünkü kayda yazılan {2}. seviye takılıp kalır.",
+"One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour.": "Tek tıkla güç, kardiyo ve odak, sağlık, dayanıklılık, yakın dövüş ve odak çubukları, özel gösterge, beceriler 60, sağlık ve zırh en yükseğe çıkar.",
+"Health and armour are shared by both.": "Sağlık ve zırh ikisi için ortaktır.",
+"Max both": "İkisi de en yüksek",
+"Max Lucia": "Lucia en yüksek",
+"Max Jason": "Jason en yüksek",
+"Max the relationship": "İlişki en yüksek",
+"All at the top": "Hepsi en üstte",
+"1 change to make": "Yapılacak 1 değişiklik",
+"{0} changes to make": "Yapılacak {0} değişiklik",
+"Can’t be changed in this save": "Bu kayıtta değiştirilemez",
+"The story has locked the relationship.": "Hikâye ilişkiyi kilitledi.",
+"Max it out overrides that, and it can go down again until you replay the finale.": "En yükseğe çıkarmak bunu aşar ve finali yeniden oynayana kadar tekrar düşebilir.",
+"At this point in the story the relationship goes up to {0}.": "Hikâyenin bu noktasında ilişki en çok {0} olur."
 }
