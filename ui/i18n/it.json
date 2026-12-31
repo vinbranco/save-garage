@@ -12901,5 +12901,18 @@
 "At this point in the story the relationship goes up to {0}.": "A questo punto della storia la relazione arriva fino a {0}.",
 "Weight 2 to 4 is off while strength is at the top.": "I pesi da 2 a 4 non sono disponibili finché la forza è al massimo.",
 "With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Con la forza di Lucia al livello 5 il gioco tiene sempre il peso più basso; un altro bloccherebbe il corpo.",
-"Lower strength to 4 and choose the weight": "Abbassa la forza a 4 e scegli il peso"
+"Lower strength to 4 and choose the weight": "Abbassa la forza a 4 e scegli il peso",
+"No hunger": "Niente fame",
+"No tiredness": "Niente stanchezza",
+"No strength loss": "Nessuna perdita di forza",
+"No cardio loss": "Nessuna perdita di cardio",
+"Turn all four on": "Attiva tutti e quattro",
+"Turn all four off": "Disattiva tutti e quattro",
+"All four will be on.": "Tutti e quattro saranno attivi.",
+"All four will be off.": "Tutti e quattro saranno disattivati.",
+"After you save your edits:": "Dopo aver salvato le modifiche:",
+"All four are on in this save.": "Tutti e quattro sono attivi in questo salvataggio.",
+"{0} of {1} are on in this save.": "{0} su {1} sono attivi in questo salvataggio.",
+"A meal, a sleep or a workout turned the others off.": "Un pasto, un sonno o un allenamento ha disattivato gli altri.",
+"All four are off in this save, as in a normal game.": "Tutti e quattro sono disattivati in questo salvataggio, come in una partita normale."
 }

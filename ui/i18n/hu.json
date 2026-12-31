@@ -12901,5 +12901,18 @@
 "At this point in the story the relationship goes up to {0}.": "A történet ezen pontján a kapcsolat legfeljebb {0} lehet.",
 "Weight 2 to 4 is off while strength is at the top.": "A 2–4. testsúly nem választható, amíg az erő a maximumon van.",
 "With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Ha Lucia ereje 5. szintű, a játék mindig a legkisebb testsúlyt tartja, más súlytól a test beragadna.",
-"Lower strength to 4 and choose the weight": "Erő csökkentése 4-re és a testsúly kiválasztása"
+"Lower strength to 4 and choose the weight": "Erő csökkentése 4-re és a testsúly kiválasztása",
+"No hunger": "Nincs éhség",
+"No tiredness": "Nincs fáradtság",
+"No strength loss": "Nincs erővesztés",
+"No cardio loss": "Nincs állóképesség-vesztés",
+"Turn all four on": "Mind a négy bekapcsolása",
+"Turn all four off": "Mind a négy kikapcsolása",
+"All four will be on.": "Mind a négy be lesz kapcsolva.",
+"All four will be off.": "Mind a négy ki lesz kapcsolva.",
+"After you save your edits:": "A módosítások mentése után:",
+"All four are on in this save.": "Ebben a mentésben mind a négy be van kapcsolva.",
+"{0} of {1} are on in this save.": "Ebben a mentésben {1} közül {0} van bekapcsolva.",
+"A meal, a sleep or a workout turned the others off.": "Egy étkezés, alvás vagy edzés kikapcsolta a többit.",
+"All four are off in this save, as in a normal game.": "Ebben a mentésben mind a négy ki van kapcsolva, mint egy normál játékban."
 }

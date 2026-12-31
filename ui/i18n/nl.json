@@ -12901,5 +12901,18 @@
 "At this point in the story the relationship goes up to {0}.": "Op dit punt in het verhaal gaat de relatie tot {0}.",
 "Weight 2 to 4 is off while strength is at the top.": "Gewicht 2 tot 4 staat uit zolang de kracht op het hoogste niveau is.",
 "With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Met Lucia’s kracht op niveau 5 houdt de game altijd het laagste gewicht aan; een ander gewicht zou het lichaam laten vastlopen.",
-"Lower strength to 4 and choose the weight": "Kracht naar 4 verlagen en het gewicht kiezen"
+"Lower strength to 4 and choose the weight": "Kracht naar 4 verlagen en het gewicht kiezen",
+"No hunger": "Geen honger",
+"No tiredness": "Geen vermoeidheid",
+"No strength loss": "Geen krachtverlies",
+"No cardio loss": "Geen cardioverlies",
+"Turn all four on": "Alle vier aanzetten",
+"Turn all four off": "Alle vier uitzetten",
+"All four will be on.": "Alle vier gaan aan.",
+"All four will be off.": "Alle vier gaan uit.",
+"After you save your edits:": "Nadat je de wijzigingen opslaat:",
+"All four are on in this save.": "Alle vier staan aan in deze save.",
+"{0} of {1} are on in this save.": "{0} van {1} staan aan in deze save.",
+"A meal, a sleep or a workout turned the others off.": "Een maaltijd, slaap of training heeft de andere uitgezet.",
+"All four are off in this save, as in a normal game.": "Alle vier staan uit in deze save, zoals in een normale game."
 }

@@ -12904,5 +12904,18 @@
 "At this point in the story the relationship goes up to {0}.": "在剧情的这个阶段，关系最高到 {0}。",
 "Weight 2 to 4 is off while strength is at the top.": "力量处于最高时，体重 2 到 4 不可选。",
 "With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Lucia 的力量为 5 级时，游戏总是保持最低体重，换成别的体重会让身体卡住。",
-"Lower strength to 4 and choose the weight": "把力量降到 4 并选择体重"
+"Lower strength to 4 and choose the weight": "把力量降到 4 并选择体重",
+"No hunger": "不饥饿",
+"No tiredness": "不疲劳",
+"No strength loss": "力量不下降",
+"No cardio loss": "有氧不下降",
+"Turn all four on": "四项全开",
+"Turn all four off": "四项全关",
+"All four will be on.": "四项都会开启。",
+"All four will be off.": "四项都会关闭。",
+"After you save your edits:": "保存修改之后：",
+"All four are on in this save.": "此存档中四项都已开启。",
+"{0} of {1} are on in this save.": "此存档中已开启 {0} 项，共 {1} 项。",
+"A meal, a sleep or a workout turned the others off.": "吃饭、睡觉或锻炼关闭了其余的项。",
+"All four are off in this save, as in a normal game.": "此存档中四项都已关闭，和正常游戏一样。"
 }

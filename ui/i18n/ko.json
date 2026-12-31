@@ -12901,5 +12901,18 @@
 "At this point in the story the relationship goes up to {0}.": "스토리의 이 시점에서는 관계가 {0}까지 올라가요.",
 "Weight 2 to 4 is off while strength is at the top.": "근력이 최대인 동안에는 체중 2~4를 고를 수 없어요.",
 "With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Lucia의 근력이 레벨 5이면 게임은 항상 가장 낮은 체중을 유지해요. 다른 체중이면 몸이 멈춘 채로 남아요.",
-"Lower strength to 4 and choose the weight": "근력을 4로 낮추고 체중 고르기"
+"Lower strength to 4 and choose the weight": "근력을 4로 낮추고 체중 고르기",
+"No hunger": "배고픔 없음",
+"No tiredness": "피로 없음",
+"No strength loss": "근력 감소 없음",
+"No cardio loss": "유산소 감소 없음",
+"Turn all four on": "네 가지 모두 켜기",
+"Turn all four off": "네 가지 모두 끄기",
+"All four will be on.": "네 가지 모두 켜질 거예요.",
+"All four will be off.": "네 가지 모두 꺼질 거예요.",
+"After you save your edits:": "수정 사항을 저장한 뒤:",
+"All four are on in this save.": "이 세이브에서는 네 가지 모두 켜져 있어요.",
+"{0} of {1} are on in this save.": "이 세이브에서는 {1}개 중 {0}개가 켜져 있어요.",
+"A meal, a sleep or a workout turned the others off.": "식사, 수면 또는 운동이 나머지를 껐어요.",
+"All four are off in this save, as in a normal game.": "이 세이브에서는 네 가지 모두 꺼져 있어요. 일반 게임과 같아요."
 }

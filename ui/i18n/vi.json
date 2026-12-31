@@ -12901,5 +12901,18 @@
 "At this point in the story the relationship goes up to {0}.": "Ở thời điểm này của cốt truyện, mối quan hệ lên đến {0}.",
 "Weight 2 to 4 is off while strength is at the top.": "Cân nặng 2 đến 4 không dùng được khi sức mạnh ở mức cao nhất.",
 "With Lucia’s strength at level 5 the game always keeps the lowest weight, so another one would leave the body stuck.": "Khi sức mạnh của Lucia ở cấp 5, trò chơi luôn giữ cân nặng thấp nhất, nên mức khác sẽ làm cơ thể bị kẹt.",
-"Lower strength to 4 and choose the weight": "Giảm sức mạnh xuống 4 và chọn cân nặng"
+"Lower strength to 4 and choose the weight": "Giảm sức mạnh xuống 4 và chọn cân nặng",
+"No hunger": "Không đói",
+"No tiredness": "Không mệt",
+"No strength loss": "Không mất sức mạnh",
+"No cardio loss": "Không mất tim mạch",
+"Turn all four on": "Bật cả bốn",
+"Turn all four off": "Tắt cả bốn",
+"All four will be on.": "Cả bốn sẽ được bật.",
+"All four will be off.": "Cả bốn sẽ được tắt.",
+"After you save your edits:": "Sau khi bạn lưu chỉnh sửa:",
+"All four are on in this save.": "Cả bốn đang bật trong bản lưu này.",
+"{0} of {1} are on in this save.": "{0} trên {1} đang bật trong bản lưu này.",
+"A meal, a sleep or a workout turned the others off.": "Một bữa ăn, giấc ngủ hoặc buổi tập đã tắt các mục còn lại.",
+"All four are off in this save, as in a normal game.": "Cả bốn đang tắt trong bản lưu này, như trò chơi bình thường."
 }
