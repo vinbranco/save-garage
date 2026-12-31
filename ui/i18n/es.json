@@ -12872,5 +12872,17 @@
 "Open Garage check": "Abrir Revisión del garaje",
 "Get it back in the game when you want it.": "Recupéralo en el juego cuando quieras.",
 "It can stay there: your save works either way.": "Puede quedarse allí: tu partida funciona igual.",
-"These are notices: none of them stops you from saving.": "Son solo avisos: ninguno te impide guardar."
+"These are notices: none of them stops you from saving.": "Son solo avisos: ninguno te impide guardar.",
+"Repair, wash and fill up": "Reparar, lavar y llenar el depósito",
+"Do all three": "Hacer las tres cosas",
+"Repair all": "Reparar todos",
+"Wash all": "Lavar todos",
+"Fill all tanks": "Llenar todos los depósitos",
+"Turn on Experimental to use these.": "Activa Experimental para usar estos botones.",
+"1 car picked.": "1 coche elegido.",
+"{0} cars picked.": "{0} coches elegidos.",
+"1 car is parked in a garage.": "1 coche está aparcado en un garaje.",
+"{0} cars are parked in a garage.": "{0} coches están aparcados en un garaje.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "De esos la partida no guarda combustible, suciedad ni daños, así que no hay nada que cambiar.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Todos los coches de aquí están en el mundo del juego, así que su combustible, suciedad y daños están en la partida."
 }

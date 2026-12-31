@@ -12872,5 +12872,17 @@
 "Open Garage check": "「ガレージの点検」を開く",
 "Get it back in the game when you want it.": "好きなときにゲームで取り戻してください。",
 "It can stay there: your save works either way.": "そのままでも構いません。セーブデータは問題なく動作します。",
-"These are notices: none of them stops you from saving.": "これらはお知らせで、保存を妨げるものではありません。"
+"These are notices: none of them stops you from saving.": "これらはお知らせで、保存を妨げるものではありません。",
+"Repair, wash and fill up": "修理・洗車・給油",
+"Do all three": "3つすべて行う",
+"Repair all": "すべて修理",
+"Wash all": "すべて洗車",
+"Fill all tanks": "すべて満タン",
+"Turn on Experimental to use these.": "使うには実験的機能をオンにしてください。",
+"1 car picked.": "1台を選択しました。",
+"{0} cars picked.": "{0}台を選択しました。",
+"1 car is parked in a garage.": "1台がガレージに駐車中です。",
+"{0} cars are parked in a garage.": "{0}台がガレージに駐車中です。",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "駐車中の車の燃料・汚れ・損傷はセーブデータに残らないため、変更するものはありません。",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "ここの車はすべてゲーム内の世界に出ているため、燃料・汚れ・損傷がセーブデータにあります。"
 }

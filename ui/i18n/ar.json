@@ -12872,5 +12872,17 @@
 "Open Garage check": "افتح فحص المرآب",
 "Get it back in the game when you want it.": "استعدها في اللعبة متى شئت.",
 "It can stay there: your save works either way.": "يمكنها البقاء هناك: يعمل الحفظ في الحالتين.",
-"These are notices: none of them stops you from saving.": "هذه مجرد تنبيهات: لا يمنعك أي منها من الحفظ."
+"These are notices: none of them stops you from saving.": "هذه مجرد تنبيهات: لا يمنعك أي منها من الحفظ.",
+"Repair, wash and fill up": "إصلاح وغسل وتعبئة",
+"Do all three": "تنفيذ الثلاثة",
+"Repair all": "إصلاح الكل",
+"Wash all": "غسل الكل",
+"Fill all tanks": "تعبئة كل الخزانات",
+"Turn on Experimental to use these.": "فعّل الوضع التجريبي لاستخدام هذه الأزرار.",
+"1 car picked.": "تم اختيار سيارة واحدة.",
+"{0} cars picked.": "السيارات المختارة: {0}.",
+"1 car is parked in a garage.": "سيارة واحدة متوقفة في مرآب.",
+"{0} cars are parked in a garage.": "السيارات المتوقفة في مرآب: {0}.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "لا يحفظ الملف لهذه السيارات وقودًا ولا أوساخًا ولا أضرارًا، لذلك لا شيء لتغييره.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "كل السيارات هنا موجودة في عالم اللعبة، لذلك وقودها وأوساخها وأضرارها محفوظة."
 }

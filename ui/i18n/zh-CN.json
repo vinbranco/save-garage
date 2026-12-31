@@ -12875,5 +12875,17 @@
 "Open Garage check": "打开“车库检查”",
 "Get it back in the game when you want it.": "想要时在游戏中取回即可。",
 "It can stay there: your save works either way.": "它可以留在那里：存档照样能用。",
-"These are notices: none of them stops you from saving.": "这些只是提示：都不会阻止你保存。"
+"These are notices: none of them stops you from saving.": "这些只是提示：都不会阻止你保存。",
+"Repair, wash and fill up": "修理、清洗和加油",
+"Do all three": "三项全做",
+"Repair all": "全部修理",
+"Wash all": "全部清洗",
+"Fill all tanks": "全部加满油",
+"Turn on Experimental to use these.": "开启实验功能后才能使用这些按钮。",
+"1 car picked.": "已选 1 辆车。",
+"{0} cars picked.": "已选 {0} 辆车。",
+"1 car is parked in a garage.": "1 辆车停在车库里。",
+"{0} cars are parked in a garage.": "{0} 辆车停在车库里。",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "存档不保存这些车的油量、污垢和损坏，所以没有可改的内容。",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "这里的每辆车都在游戏世界中，所以油量、污垢和损坏都在存档里。"
 }

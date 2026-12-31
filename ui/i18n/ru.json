@@ -12872,5 +12872,17 @@
 "Open Garage check": "Открыть «Проверка гаража»",
 "Get it back in the game when you want it.": "Забери её в игре, когда захочешь.",
 "It can stay there: your save works either way.": "Она может остаться там: сохранение работает в любом случае.",
-"These are notices: none of them stops you from saving.": "Это только уведомления: ни одно не мешает сохранить."
+"These are notices: none of them stops you from saving.": "Это только уведомления: ни одно не мешает сохранить.",
+"Repair, wash and fill up": "Починить, помыть и заправить",
+"Do all three": "Сделать всё сразу",
+"Repair all": "Починить все",
+"Wash all": "Помыть все",
+"Fill all tanks": "Заправить все",
+"Turn on Experimental to use these.": "Включи экспериментальный режим, чтобы их использовать.",
+"1 car picked.": "Выбрана 1 машина.",
+"{0} cars picked.": "Выбрано машин: {0}.",
+"1 car is parked in a garage.": "1 машина стоит в гараже.",
+"{0} cars are parked in a garage.": "Машин в гараже: {0}.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Для них сохранение не хранит топливо, грязь и повреждения, поэтому менять нечего.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Все машины здесь находятся в мире игры, поэтому их топливо, грязь и повреждения есть в сохранении."
 }

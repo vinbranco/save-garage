@@ -12872,5 +12872,17 @@
 "Open Garage check": "Garaj denetimi’ni aç",
 "Get it back in the game when you want it.": "İstediğinde oyunda geri al.",
 "It can stay there: your save works either way.": "Orada kalabilir: kaydın her iki durumda da çalışır.",
-"These are notices: none of them stops you from saving.": "Bunlar yalnızca bildirim: hiçbiri kaydetmeni engellemez."
+"These are notices: none of them stops you from saving.": "Bunlar yalnızca bildirim: hiçbiri kaydetmeni engellemez.",
+"Repair, wash and fill up": "Onar, yıka ve doldur",
+"Do all three": "Üçünü de yap",
+"Repair all": "Hepsini onar",
+"Wash all": "Hepsini yıka",
+"Fill all tanks": "Tüm depoları doldur",
+"Turn on Experimental to use these.": "Bunları kullanmak için Deneysel’i aç.",
+"1 car picked.": "1 araba seçildi.",
+"{0} cars picked.": "{0} araba seçildi.",
+"1 car is parked in a garage.": "1 araba garajda park hâlinde.",
+"{0} cars are parked in a garage.": "{0} araba garajda park hâlinde.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Bunlar için kayıtta yakıt, kir veya hasar tutulmaz; bu yüzden değiştirilecek bir şey yok.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Buradaki her araba oyun dünyasında; bu yüzden yakıtı, kiri ve hasarı kayıtta."
 }

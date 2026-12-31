@@ -12872,5 +12872,17 @@
 "Open Garage check": "Otwórz Kontrola garażu",
 "Get it back in the game when you want it.": "Odbierz go w grze, kiedy zechcesz.",
 "It can stay there: your save works either way.": "Może tam zostać: zapis działa tak czy inaczej.",
-"These are notices: none of them stops you from saving.": "To tylko powiadomienia: żadne nie blokuje zapisywania."
+"These are notices: none of them stops you from saving.": "To tylko powiadomienia: żadne nie blokuje zapisywania.",
+"Repair, wash and fill up": "Napraw, umyj i zatankuj",
+"Do all three": "Zrób wszystkie trzy",
+"Repair all": "Napraw wszystkie",
+"Wash all": "Umyj wszystkie",
+"Fill all tanks": "Napełnij wszystkie baki",
+"Turn on Experimental to use these.": "Włącz Eksperymentalne, aby ich użyć.",
+"1 car picked.": "Wybrano 1 samochód.",
+"{0} cars picked.": "Wybrane samochody: {0}.",
+"1 car is parked in a garage.": "1 samochód stoi w garażu.",
+"{0} cars are parked in a garage.": "Samochody stojące w garażu: {0}.",
+"For those the save keeps no fuel, dirt or damage, so there is nothing to change.": "Dla nich zapis nie przechowuje paliwa, brudu ani uszkodzeń, więc nie ma czego zmieniać.",
+"Every car here is out in the world, so its fuel, dirt and damage are in the save.": "Każdy samochód tutaj jest w świecie gry, więc jego paliwo, brud i uszkodzenia są w zapisie."
 }
