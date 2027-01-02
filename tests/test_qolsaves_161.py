@@ -173,7 +173,7 @@ console.log(JSON.stringify(out));""")
         self.assertIn('is-over', out['withWardrobe'])
         self.assertEqual(out['problem'], '')
         self.assertIn('data-gun-meter="lucia"', out['meter'])
-        self.assertIn('${gunMeter(s.file, c, picks, G)}${pb}${ctl}', JS)
+        self.assertIn('${gunMeter(s.file, c, picks, G)}${pb}', JS)
         self.assertIn('if (meter) meter.innerHTML = gunSlots(s.file, c, d.guns, S.detail[s.file]?.guns);', JS)
         self.assertIn('      slotsTile(slots, cap, X.limit, Math.min(X.limit, tested)),', JS)          # the Wardrobe's, the same tile
         self.assertIn('.ga-hud.gun-slots {', CSS)

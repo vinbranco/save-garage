@@ -367,6 +367,8 @@ class Page(unittest.TestCase):
         self.assertIn("riskTag('experimental')", sec)
         engine = (ROOT / 'engine' / 'guns.py').read_text('utf-8')
         for s in self.EN:
+            if s.startswith('These need their gun first'):     # they are cards, and bring their gun
+                continue
             if s.startswith('Standout weapons added ('):
                 self.assertTrue(s in js or "'Standout weapons added (%s)' % NAME[who]" in engine, s)
                 continue

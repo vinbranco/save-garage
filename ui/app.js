@@ -101,7 +101,7 @@
   // what a search of the Guns tab looks through for one weapon or variant: its names, the gun it goes under, the game's
   // own words for it, its type, and story, edition or reward where it is one ("Donnie", "revolver", "story" all find
   // Donnie's H&L .38)
-  const gunHay = g => [g.label, g.gunLabel, g.kind, g.name, g.kit, g.words, wtWords(g.type), g.story ? `story ${T('Story item')}` : '',
+  const gunHay = g => [g.label, T(g.label), g.gunLabel, g.kind, g.name, g.kit, g.words, wtWords(g.type), g.story ? `story ${T('Story item')}` : '',
     g.edition ? `edition bonus ${T('Edition or bonus')}` : ''].filter(Boolean).join(' ');
   const OWNER = {0: 'Total', 1: 'Lucia', 2: 'Jason'};
   const MONEY_GROUP = '$0x97232209';
@@ -7224,18 +7224,137 @@
 
   // ---- guns: add the guns a character doesn't have yet (guns.py), copy a gun between characters, and experimental recipes
   // a gun as a tile: its picture (or class icon), its name and its kind; the names are the game's, never translated
+  const kindSay = k => k ? T(k) : '';
   const gunTile = g => {
     const w = weaponArt(g.name, g.label);
     const pic = w
-      ? `<button type="button" class="pic pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" aria-label="${esc(T(`Preview ${g.label}`))}">${weaponPic(g.name, g.label)}</button>`
+      ? `<button type="button" class="pic pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" aria-label="${esc((`${T('Preview')}: ${g.label}`))}">${weaponPic(g.name, g.label)}</button>`
       : `<span class="pic is-fallback">${weaponPic(g.name, g.label)}</span>`;
-    return `<li data-gq="${esc(gunHay(g))}">${pic}<span class="nm">${esc(g.label)}</span>${wtTag(g.type)}${g.kind ? `<span class="kind">${esc(g.kind)}</span>` : ''}</li>`;
+    return `<li data-gq="${esc(gunHay(g))}">${pic}<span class="nm">${esc(T(g.label))}</span>${wtTag(g.type)}${g.kind ? `<span class="kind">${esc(kindSay(g.kind))}</span>` : ''}</li>`;
   };
+  // why a weapon can't be added now, or what to know first, said on its card and again when it is pressed
+  const gunWarn = text => text ? `<span class="gun-warn">${ic('danger')}<span>${esc(text)}</span></span>` : '';
+  const gunStory = (who, id) => { const f = S.slot && slotOf(S.slot)?.file; return !!f && (who === 'both' || who === 'pickup' ? ['lucia', 'jason'] : [who]).some(w => sbPend(f, w).has(id)) ? T('A story mission not finished in this save gives or sells this weapon.') : ''; };
+  // the weapons a search or a filter also finds but the lists don't offer, each with its reason
+  function gunsOut(file) {
+    const G = S.detail[file]?.guns, out = [], ch = (G?.characters || []).filter(c => !c.problem && gunWhos().includes(c.key)), SL = G?.standoutList;
+    const add = (g, why) => out.push({id: g.id, label: T(g.label), hay: gunHay(g), why});
+    if (!gunsExpOn(file)) { const off = T('Turn on Show the guns you can add to pick it.');
+      for (const g of new Map([...ch.flatMap(c => [...(c.offered || []), ...(c.experimental || [])]), ...(SL?.weapons || []), ...soNeeds(file)].map(g => [g.id, g])).values()) add(g, off); }
+    for (const g of (SL?.left || []).filter(g => g.state !== 'needs_gun')) add(g, T('Its gun isn’t laid out the way the game writes it. Pick it up in the game.'));
+    return out;
+  }
+  // a pick that no longer fits is said at once, not only when saving
+  function gunOver(file) {
+    const d = draftOf(file), G = S.detail[file]?.guns, over = (G?.characters || []).filter(c => !c.problem && Number.isFinite(c.items) && ((c.key === 'lucia' ? luciaSlots(file) : jasonSlots(file)) ?? c.items) + gunTotalSlots(c, d.guns) > itemCap(c.items, G.itemMax, G.itemHeadroom)).map(c => c.name);
+    return over.length ? tkFill('Too many things for the inventory of {0}. Take something off before you save.', over.map(n => T(n)).join(', ')) : '';
+  }
+  function gunRoom(el) {
+    const s = slotOf(S.slot);
+    if (!el?.checked || !s || !S.detail[s.file]?.guns) return;
+    const over = gunOver(s.file);
+    const li = el.closest('li');
+    if (over) cardSay(li, over);
+    else { const why = li?.querySelector('.gun-warn')?.innerText; if (why) cardSay(li, why, {secs: 8}); }
+  }
+  // who the weapons picked here are for. Both unless told otherwise: the game itself gives a unique weapon to Lucia and
+  // Jason alike. Each weapon is one card, and a press gives it to everyone chosen here who hasn't got it
+  const gunZoom = (art, title, gun, kit, cls = 'pic-zoom', sub = '') => !art ? '' : `<button type="button" class="${cls}" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(art[1])}" data-title="${esc(title)}" data-sub="${esc(sub)}" title="${esc(T('Preview'))}" aria-label="${esc(`${T('Preview')}: ${title}`)}" data-no-i18n>${ic('zoom')}</button>`;
+  const gunWho = () => ['lucia', 'jason'].includes(S.keep.gunWho) ? S.keep.gunWho : 'both';
+  const gunWhos = () => gunWho() === 'both' ? ['lucia', 'jason'] : [gunWho()];
+  const whoPics = ws => `<span class="who-pics" aria-hidden="true">${ws.map(w => `<img src="art/${w}-avatar-256.webp" alt="" width="256" height="256" decoding="async" class="is-${w}">`).join('')}</span>`;
+  const gunWhoBar = () => `<div class="gun-who" role="radiogroup" aria-label="${esc(T('Who gets it'))}" data-no-i18n><span class="gun-who-t">${esc(T('Who gets it'))}</span>${[['both', 'Lucia and Jason', ['lucia', 'jason']], ['lucia', 'Lucia', ['lucia']], ['jason', 'Jason', ['jason']]].map(([v, n, ws]) =>
+    `<button type="button" role="radio" class="gun-who-b${gunWho() === v ? ' is-on' : ''}" data-act="gun-who" data-v="${v}" aria-checked="${gunWho() === v}">${whoPics(ws)}<span>${esc(T(n))}</span>${gunWho() === v ? ic('check') : ''}</button>`).join('')}</div>`;
+  // who of those chosen doesn't get it from this card and why, and who has it picked already when not everyone has
+  function whomNote(file, targets, has, picked) {
+    const say = gunWhos().filter(w => !targets.includes(w)).map(w => tkFill(has(w) ? '{0} already has it.' : '{0} can’t get it here.', whoName(w)));
+    if (picked.length && picked.length < targets.length) say.push(tkFill('Picked for {0}.', picked.map(whoName).join(', ')));
+    return `<span class="gun-whom">${whoPics(targets)}${say.length ? `<span>${esc(say.join(' '))}</span>` : ''}</span>`;
+  }
+  const gunOwns = (file, who, id) => { const c = S.detail[file]?.guns?.characters?.find(c => c.key === who); return [...(c?.owned || []), ...(c?.experimentalOwned || []), ...(c?.held || [])].some(g => g.id === id); };
+  // the guns to add, each once: per says which list each character gets it from
+  function mgList(file, mode) {
+    const by = new Map(), ws = gunWhos();
+    for (const c of S.detail[file]?.guns?.characters || []) if (!c.problem) for (const [m, l] of [['verified', c.offered], ['experimental', c.experimental], ['item', c.rest]]) for (const g of l || []) {
+      if (!by.has(g.id)) by.set(g.id, {id: g.id, g, per: {}});
+      by.get(g.id).per[c.key] ||= m;
+    }
+    return [...by.values()].filter(e => ws.some(w => e.per[w]) && (!mode || (Object.values(e.per).includes('verified') ? 'verified' : 'experimental') === mode));
+  }
+  const mgWhos = e => gunWhos().filter(w => e.per[w]), mgHas = (file, e, w) => gunPicksOf(draftOf(file).guns, w).includes(e.id) || !!draftOf(file).items?.[wdKey(w, e.id, '')];
+  const gunLabel = g => T(g.label) + (g.nth ? ` ${g.nth}` : '');
+  const mgOn = (file, e) => mgWhos(e).every(w => mgHas(file, e, w));
+  // bulk: a pick of many leaves out what a story mission still gives
+  function mgSet(file, e, on, bulk) {
+    const d = draftOf(file);
+    for (const w of mgWhos(e)) {
+      if (on) { if (!mgHas(file, e, w) && !(bulk && sbPend(file, w).has(e.id))) { if (e.per[w] === 'item') (d.items ||= {})[wdKey(w, e.id, '')] = {owner: w, item: e.id}; else setGunPick(d, e.per[w], w, [...gunModeList(d.guns, e.per[w], w), e.id]); } }
+      else for (const m of ['verified', 'experimental', 'copy']) { const l = gunModeList(d.guns, m, w); if (l.includes(e.id)) setGunPick(d, m, w, l.filter(x => x !== e.id)); }
+      if (!on) { delete d.items?.[wdKey(w, e.id, '')]; if (d.gvAuto) delete d.gvAuto[`${w}|${e.id}`]; }
+    }
+  }
+  const mgItem = (file, e) => {
+    const g = e.g, ws = mgWhos(e), on = mgOn(file, e), w = weaponArt(g.name, g.label), story = ws.filter(x => sbPend(file, x).has(e.id));
+    const zoom = gunZoom(w, gunLabel(g), e.id, '', 'pic-zoom', g.kind ? kindSay(g.kind) : '');
+    return `<li class="${on ? 'on' : ''}" data-gq="${esc(gunHay(g))}"${story.length && story.length < ws.length ? ' data-some' : ''}>${zoom}<label><input type="checkbox" data-mg="${esc(e.id)}" data-id="${esc(e.id)}" ${on ? 'checked' : ''}>
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.label)}</span><span class="nm">${esc(gunLabel(g))}</span>${wtTag(g.type)}<span class="kind">${esc([g.kind ? kindSay(g.kind) : '', g.ammo ? `×${nf.format(g.ammo)}` : '', Object.values(e.per).includes('item') ? T('not tested on a PS5') : ''].filter(Boolean).join(' '))}</span>${whomNote(file, ws, x => gunOwns(file, x, e.id), ws.filter(x => mgHas(file, e, x)))}${gunNew(g)}${
+      gunWarn(story.length ? (story.length < gunWhos().length ? `${story.map(whoName).join(', ')}: ` : '') + T('A story mission not finished in this save gives or sells this weapon.') : '')}</label></li>`;
+  };
+  function mgSection(file, mode) {
+    const list = mgList(file, mode), n = list.filter(e => mgOn(file, e)).length;
+    if (!list.length) return `<p class="help">${esc(mode === 'verified' ? 'Nothing left to add here.' : 'Already carries every additional gun offered here.')}</p>`;
+    return `<p class="help">${list.length === 1 ? '1 gun can be added.' : `${nf.format(list.length)} guns can be added.`} <span>${esc(gvSum(n))}</span></p>${mg3Grouped(list, e => e.g.name, e => mgItem(file, e), 'weapons guns', `mg3-m-${mode}`)}
+      <div class="row"><button class="btn small" data-act="guns-all" data-gun-mode="${mode}" data-who="all" ${n === list.length ? 'disabled' : ''}>Pick all</button>
+        <button class="btn small quiet" data-act="guns-none" data-gun-mode="${mode}" data-who="all" ${n ? '' : 'disabled'}>Clear</button></div>`;
+  }
+  // what Lucia and Jason have already, cards without a tick box: found by the search and the filters like the rest, so a weapon
+  // that isn't offered is never just missing
+  function heldList(file) {
+    const by = new Map(), listed = new Set([...mgList(file).map(e => e.id), ...mvList(file).map(e => e.v.id), ...soNeeds(file).map(g => g.id), ...(S.detail[file]?.guns?.standoutList?.weapons || []).filter(g => soOpen(g).length).map(g => g.id)]);
+    for (const c of S.detail[file]?.guns?.characters || []) if (gunWhos().includes(c.key)) for (const g of c.held || []) { if (!by.has(g.id)) by.set(g.id, {g, who: []}); by.get(g.id).who.push(c.key); }
+    return [...by.values()].filter(e => !listed.has(e.g.id));
+  }
+  const heldItem = e => { const g = e.g, w = weaponArt(g.name, g.gunLabel || g.label);
+    return `<li class="is-have" data-have data-gq="${esc(gunHay(g))}">${gunZoom(w, gunLabel(g), g.gun || g.id, g.gun ? g.id : '', 'pic-zoom', g.gunLabel || '')}<div class="gun-have"><span class="gun-has">${ic('check')}</span>
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel || g.label)}</span><span class="nm">${esc(gunLabel(g))}</span>${wtTag(g.type)}<span class="kind">${esc(g.gunLabel || '')}</span>
+    <span class="gun-whom">${whoPics(e.who)}<span>${esc(e.who.length > 1 ? T('Lucia and Jason already have it.') : tkFill('{0} already has it.', whoName(e.who[0])))}</span></span></div></li>`; };
+  function heldSection(file) {
+    const list = heldList(file);
+    return !list.length ? '' : `<details class="plat-more guns-held" data-keep="gunsHeld" ${S.keep.gunsHeld ? 'open' : ''}><summary><span class="pm-text"><span>Weapons they already have</span><span class="mg3-count">${nf.format(list.length)}</span></span></summary>
+      <div class="plat-more-body"><p class="note">Every weapon and every version in this save, so you can see what is there. Press a picture to see it large.</p>${mg3Grouped(list, e => e.g.name, heldItem, 'weapons guns', 'mg3-h')}</div></details>`;
+  }
+  // the weapon versions, each once: per holds each character's own row of it (its gun there, full or not)
+  function mvList(file) {
+    const by = new Map();
+    for (const c of S.detail[file]?.guns?.characters || []) if (!c.problem) for (const v of c.variants || []) {
+      const k = `${v.id}|${v.gun}`;
+      if (!by.has(k)) by.set(k, {k, v, per: {}});
+      by.get(k).per[c.key] = v;
+    }
+    return [...by.values()].filter(e => mvWhos(e).length);
+  }
+  const mvWhos = e => gunWhos().filter(w => e.per[w]);
+  function mvState(file, e, w) {
+    const v = e.per[w], on = !!draftOf(file).items?.[wdKey(w, v.id, v.gun)], own = gvReady(file, w, v), held = !own && gunBlocked(file, w, v), story = sbPend(file, w).has(v.id);
+    return {w, v, on, own, held, story, full: !!v.full, brings: !own && !v.full && !held, can: on || (v.full ? false : own || (gunAuto() && !held))};
+  }
+  const mvOn = (file, e) => { const st = mvWhos(e).map(w => mvState(file, e, w)), can = st.filter(x => x.can); return can.length > 0 && can.every(x => x.on); };
+  function mvSet(file, e, on, force) {
+    for (const x of mvWhos(e).map(w => mvState(file, e, w))) if (on ? !x.on && (x.can || (force && x.brings)) : x.on) gunVersion(file, x.w, x.v, on);
+  }
+  function onMerged(el) {
+    const s = slotOf(S.slot);
+    if (!s) return;
+    const mg = el.dataset.mg, q = mg ? `input[data-mg="${mg}"]` : `input[data-mv="${el.dataset.mv}"]`, e = mg ? mgList(s.file).find(e => e.id === mg) : mvList(s.file).find(e => e.k === el.dataset.mv);
+    if (!e) return;
+    if (mg) { mgSet(s.file, e, el.checked); gvPrune(s.file); } else mvSet(s.file, e, el.checked);
+    gunRedraw(q); gunRoom($(q));
+  }
   const gunItem = (who, g, on, mode = 'verified') => {
     const w = weaponArt(g.name, g.label);
-    const zoom = w ? `<button type="button" class="pic-zoom" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" title="Preview" aria-label="${esc(T(`Preview ${g.label}`))}">${ic('zoom')}</button>` : '';
+    const zoom = gunZoom(w, T(g.label), g.id, '', 'pic-zoom', kindSay(g.kind));
     return `<li class="${on ? 'on' : ''}" data-gq="${esc(gunHay(g))}">${zoom}<label><input type="checkbox" data-gun="${who}" data-gun-mode="${mode}" data-id="${esc(g.id)}" ${on ? 'checked' : ''}>
-    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.label)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc([g.kind, g.ammo ? `×${nf.format(g.ammo)}` : '', mode === 'copy' && g.parts ? `${nf.format(g.parts)} ${g.parts === 1 ? 'part' : 'parts'}` : ''].filter(Boolean).join(' '))}</span>${gunNew(g)}</label></li>`;
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.label)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc([kindSay(g.kind), g.ammo ? `×${nf.format(g.ammo)}` : '', mode === 'copy' && g.parts ? `${nf.format(g.parts)} ${g.parts === 1 ? 'part' : 'parts'}` : ''].filter(Boolean).join(' '))}</span>${gunNew(g)}${gunWarn(gunStory(who, g.id))}</label></li>`;
   };
   // 1.55.0 (guns.py NEW IN 1.55.0): a gun or thrown weapon new in this version, not tested on a PS5, and where it turns up
   const gunNew = g => g.new ? `<span class="kind gun-new">${esc(T(g.arrives === 'wheel' ? 'New, not tested on a PS5. Goes to the weapon wheel.' : 'New, not tested on a PS5. Goes to the car’s trunk.'))}</span>` : '';
@@ -7270,7 +7389,7 @@
   const gunMeter = (file, c, picks, G) => (t => t ? `<div class="ga-hud gun-slots" data-gun-meter="${esc(c.key)}">${t}</div>` : '')(gunSlots(file, c, picks, G));
   function gunsSection(s, d) {
     const G = d.guns, picks = draftOf(s.file).guns || {};
-    const known = (G?.characters || []).flatMap(c => [...c.offered, ...c.owned, ...(c.experimental || []), ...(c.experimentalOwned || [])]);
+    const known = (G?.characters || []).flatMap(c => [...c.offered, ...c.owned, ...(c.experimental || []), ...(c.experimentalOwned || []), ...(c.rest || [])]);
     const amount = kind => known.find(g => g.name === `weaponspec_thrown_${kind}_default`)?.ammo;
     const amounts = [amount('grenade'), amount('bomb')].filter(x => x != null);
     const expOn = gunsExpOn(s.file);
@@ -7287,18 +7406,9 @@
     // 1.53.0: on a PS5 no added gun showed up in the weapon wheel, so adding a gun row is behind this switch (kept in this browser)
     const expBar = `<div class="ga-exp-top guns-exp-top${expOn ? ' is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" id="guns-exp" data-guns-exp aria-describedby="guns-exp-help" ${expOn ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <strong>Show the guns you can add</strong></label>
       <p class="note" id="guns-exp-help">${esc(GUNS_EXP_LINE)}</p></div>`;
-    const rows = G.characters.map(c => {
-      const picked = new Set(gunModeList(picks, 'verified', c.key));
-      let help, ctl = '', pb = '';
-      // TODO(pb-): these three refusals use mg3Problem until the shared pb- problem card lands (rd3-errors)
-      if (c.problem) { help = ''; pb = mg3Problem('guns-read', esc(ERR['save_' + c.problem] || ERR.save_layout_changed), ''); }
-      else if (!c.offered.length) help = c.owned.length ? `Already has all ${nf.format(c.owned.length)} guns Save Garage can add.` : 'No guns can be added to this character.';
-      else {
-        help = `${c.offered.length === 1 ? '1 gun can be added.' : `${nf.format(c.offered.length)} guns can be added.`} <span data-gun-sum="verified:${c.key}">${gunSum(c, picks, 'verified')}</span>`;
-        ctl = `${mg3Grouped(c.offered, g => g.name, g => gunItem(c.key, g, picked.has(g.id), 'verified'), 'weapons guns', `mg3-gv-${c.key}`)}
-          <div class="row"><button class="btn small" data-act="guns-all" data-gun-mode="verified" data-who="${c.key}" ${picked.size === c.offered.length ? 'disabled' : ''}>Pick all</button>
-            <button class="btn small quiet" data-act="guns-none" data-gun-mode="verified" data-who="${c.key}" ${picked.size ? '' : 'disabled'}>Clear</button></div>`;
-      }
+    const inScope = G.characters.filter(c => gunWhos().includes(c.key));
+    const rows = inScope.map(c => {
+      let pb = c.problem ? mg3Problem('guns-read', esc(ERR['save_' + c.problem] || ERR.save_layout_changed), '') : '';
       if (c.left?.length) pb += mg3Problem('guns-left', `<span>${c.left.length === 1 ? '1 gun is left out: the character has its ammo but not the gun, and no save has shown that yet.' : `${nf.format(c.left.length)} guns are left out: the character has their ammo but not the guns, and no save has shown that yet.`}</span>
           <span class="mg3-names" data-no-i18n>${esc(c.left.map(g => g.label).filter(Boolean).join(', '))}</span>`,
         'Get the gun in the game (buy it or pick it up), save, and download again. Nothing else here changes.');
@@ -7307,11 +7417,11 @@
         'Pick fewer guns to stay within what a PS5 is known to load.');
       else if (c.items > (G.itemLimit ?? 4095)) pb += mg3Problem('guns-slots', `This isn’t an error, and nothing has to be fixed. This character carries more than ${nf.format(G.itemLimit ?? 4095)} items, which is more than most saves have. The game itself has saved ${nf.format(ITEM_SEEN)} for one character in a save nobody had edited, so this many loads.`,
         'Only if the game has trouble loading the save, add fewer guns or finishes.');   // a long Items array: over the usual size, not damaged
-      return `<div class="field gunfield"><div class="name">${person(c.key, c.name)}${help ? `<span class="help">${help}</span>` : ''}</div><div class="inputs">${gunMeter(s.file, c, picks, G)}${pb}${ctl}</div></div>`;
+      return `<div class="gun-person">${person(c.key, c.name)}${gunMeter(s.file, c, picks, G)}${pb}</div>`;
     }).join('');
     // Copy guns between Lucia and Jason (experimental)
     const anyCopy = G.characters.some(c => (c.copyable || []).length);
-    const copyRows = G.characters.map(c => {
+    const copyRows = inScope.map(c => {
       const otherName = c.key === 'lucia' ? 'Jason' : 'Lucia';
       if (c.problem) return '';
       const list = c.copyable || [];
@@ -7328,28 +7438,18 @@
         <p>Copies a gun the other character carries, along with its kit and parts, to the character who doesn’t have it yet. The first character keeps theirs.</p></div>
         ${anyCopy ? `<div class="fields">${copyRows}</div>` : '<p class="note">Lucia and Jason carry the same guns in this save.</p>'}</div>`);
     // Experimental recipes (game-written default parts not tested on a PS5 yet, plus cross-character verified recipes)
-    const expRows = G.characters.map(c => {
+    const expRows = inScope.map(c => {
       if (c.problem) return '';
-      const list = c.experimental || [];
-      const picked = new Set(gunModeList(picks, 'experimental', c.key));
-      let help, ctl = '';
-      if (!list.length) help = 'Already carries every additional gun offered here.';
-      else {
-        help = `${list.length === 1 ? '1 additional gun can be added.' : `${nf.format(list.length)} additional guns can be added.`} <span data-gun-sum="experimental:${c.key}">${gunSum(c, picks, 'experimental')}</span>`;
-        ctl = `${mg3Grouped(list, g => g.name, g => gunItem(c.key, g, picked.has(g.id), 'experimental'), 'weapons guns', `mg3-ge-${c.key}`)}
-          <div class="row"><button class="btn small" data-act="guns-all" data-gun-mode="experimental" data-who="${c.key}" ${picked.size === list.length ? 'disabled' : ''}>Pick all</button>
-            <button class="btn small quiet" data-act="guns-none" data-gun-mode="experimental" data-who="${c.key}" ${picked.size ? '' : 'disabled'}>Clear</button></div>`;
-      }
       const pb = !c.experimentalLeft?.length ? '' : mg3Problem('guns-left', `<span>${c.experimentalLeft.length === 1 ? '1 gun is left out: the character has its ammo but not the gun, and no save has shown that yet.' : `${nf.format(c.experimentalLeft.length)} guns are left out: the character has their ammo but not the guns, and no save has shown that yet.`}</span>
           <span class="mg3-names" data-no-i18n>${esc(c.experimentalLeft.map(g => g.label).filter(Boolean).join(', '))}</span>`, 'Get the gun in the game (buy it or pick it up), save, and download again. Nothing else here changes.');   // TODO(pb-)
-      return `<div class="field gunfield"><div class="name">${person(c.key, c.name)}<span class="help">${help}</span></div><div class="inputs">${pb}${ctl}</div></div>`;
+      return pb ? `<div class="gun-person">${person(c.key, c.name)}${pb}</div>` : '';
     }).join('');
     const expPicked = ['lucia', 'jason'].reduce((n, w) => n + gunModeList(picks, 'experimental', w).length, 0);
     const expSection = `<details class="plat-more guns-exp" data-keep="expGuns" ${S.keep.expGuns || expPicked ? 'open' : ''}><summary><span class="pm-text"><span>More guns</span>${riskTag('experimental')}</span></summary>
         <div class="plat-more-body"><p class="note">Additional guns whose default parts come from game-written saves or the game’s own item data, plus verified guns not yet checked on the other character. Not tested on a PS5 yet.</p>
         <p class="note">The Kozlov KVGA-12, Hillinger Heathen, Girardi ES18, Scorpio Akulus, Goodwin Comshot 12, Fairview FF-50 and Shrewsbury SMS-01 now come with the gun shop’s standard kit and parts, as the game sells them. Earlier versions gave them only a finish. Not confirmed on a PS5 yet: in a test, a Kozlov KVGA-12 added for Lucia wasn’t found in her car’s trunk.</p>
         <p class="note">New in this version, not tested on a PS5 yet: the Klose K17 MCD, AdB PD-90, Hillinger M306, Deever Tech GLR40 and Hauners H-AT, with the kit and parts the gun shop sells them with. They go to the car’s trunk. The Goodwin LMG 6 now comes with the shop’s standard kit and parts too, instead of Francisco’s story kit. Molotovs and Flash Grenades go to the weapon wheel, with 5 Molotovs or 3 Flash Grenades.</p>
-        <div class="fields">${expRows}</div></div></details>`;
+        ${expRows}${mgSection(s.file, 'experimental')}</div></details>`;
     const armory = armorySection(G, picks);
     const standout = standoutSection(G, picks);          // 1.57.0 (#271): the Standout and Legendary lists as one
     // guns an earlier version added with only a finish (guns.py finishOnly): they didn't show up in the game on a PS5,
@@ -7365,30 +7465,160 @@
       <div class="plat-more-body">${mg3Problem('guns-parts', 'Can’t be added by recipe yet, because no game save shows their default parts.',
         'Nothing to do here for now. To get one, buy it or pick it up in the game. A later version of Save Garage may add them.')}
       <ul class="weapons">${no.map(g => gunTile(g)).join('')}</ul></div></details>` : '';
-    const adds = expOn ? `<div class="fields">${rows}</div>${copySection}${expSection}` : '';
-    return head + expBar + `${gearUp}${gunFind()}${finishOnly}${adds}${variantsSection(s, G)}${expOn ? standout : ''}${armory}${expOn ? left : ''}</div>`;
+    const adds = expOn ? `<div class="gun-people">${rows}</div>${mgSection(s.file, 'verified')}${copySection}${expSection}` : '';
+    return head + expBar + `${gearUp}${gunFind()}${finishOnly}${adds}${variantsSection(s, G)}${expOn ? standout : ''}${armory}${heldSection(s.file)}${expOn ? left : ''}</div>`;
   }
   // 1.57.0: one search for every weapon list of the Guns tab, by name, gun, type or the game's own words, in English and
   // in the page's language (gunHay, ui/garmentsearch.js): the lists stay drawn, and gunsFilter hides what doesn't match
   // and opens the folds holding a match
-  const gunFind = () => `<div class="finder guns-find"><span class="search">${ic('search')}<input type="search" placeholder="Search weapons, like “revolver” or “Donnie”" aria-label="Search weapons" value="${esc(S.gunQ || '')}" data-gun-q></span></div>
+  // while a search or a filter is on, Pick all and Clear are about the guns in view only: their ids, else null
+  const gunsSeen = () => S.gunQ ? new Set([...document.querySelectorAll('[data-gun-scope] [data-gq]:not([hidden]) input[data-id], [data-gun-scope] [data-gq]:not([hidden]) input[data-sw], [data-gun-scope] [data-gq]:not([hidden]) input[data-sk]')].map(x => x.dataset.id || x.dataset.sw || x.dataset.sk)) : null;
+  const autoBar = () => `<p class="gun-auto"><label class="toggle"><input type="checkbox" role="switch" data-gun-auto ${gunAuto() ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Add the gun too when the character doesn’t have it</label></p>`;
+  const gunFind = () => `${gunWhoBar()}<div class="finder guns-find"><span class="search">${ic('search')}<input type="search" placeholder="Search weapons, like “revolver” or “Donnie”" aria-label="Search weapons" value="${esc(S.gunQ || '')}" data-gun-q></span></div>${autoBar()}
+      <div class="gun-found" data-gun-found hidden><p class="note" data-gun-count aria-live="polite"></p>
+        <button type="button" class="btn small primary" data-act="guns-found" data-no-i18n></button><button type="button" class="btn small quiet" data-act="guns-found-none" data-no-i18n></button></div>
+      <div class="gun-out" data-gun-out data-no-i18n role="status" hidden></div>
       <p class="note" data-gun-none hidden>No weapon matches. Clear the search.</p>`;
+  // one press for everything the search and the filters found, for whoever each card is for. What has a reason not to be
+  // picked (its gun missing, full, a story mission still to give it) is left out and named
+  const gunCards = () => [...document.querySelectorAll('[data-gun-scope] [data-gq]:not([hidden])')].map(li => ({li, x: li.querySelector('input[data-sw], input[data-sk], input[data-mg], input[data-mv], input[data-gun][data-gun-mode]')})).filter(c => c.x);
+  const gunCardHeld = c => c.x.disabled || (!c.x.checked && !!c.li.querySelector('.gun-warn') && !('some' in c.li.dataset));
+  // a version whose gun the character hasn't got brings the gun along (the switch under the filters, on unless turned
+  // off): the gun is picked in its own list, or, where that list can't build it, as the trunk's Weapon locker adds it.
+  // d.gvAuto remembers the guns a version brought, so the last version taken off takes its gun too
+  const gunAuto = () => S.keep.gunAuto !== false;
+  const gunHas = (file, who, gun) => { const c = S.detail[file]?.guns?.characters?.find(c => c.key === who);
+    return !!(c && [...(c.owned || []), ...(c.experimentalOwned || [])].some(g => g.id === gun)) || gunPicksOf(draftOf(file).guns, who).includes(gun) || !!draftOf(file).items?.[wdKey(who, gun, '')]; };
+  function gunBring(file, who, gun) {
+    const d = draftOf(file), c = S.detail[file]?.guns?.characters?.find(c => c.key === who);
+    const mode = (c?.offered || []).some(g => g.id === gun) ? 'verified' : (c?.experimental || []).some(g => g.id === gun) ? 'experimental' : '';
+    d.items ||= {};
+    if (mode) { if (!gunPicksOf(d.guns, who).includes(gun)) setGunPick(d, mode, who, [...gunModeList(d.guns, mode, who), gun]); }
+    else d.items[wdKey(who, gun, '')] = {owner: who, item: gun};
+    (d.gvAuto ||= {})[`${who}|${gun}`] = true;
+  }
+  function gunUnbring(file, who, gun) {
+    const d = draftOf(file), k = `${who}|${gun}`;
+    if (!d.gvAuto?.[k] || Object.values(d.items || {}).some(p => p.owner === who && p.gun === gun)) return;
+    for (const mode of ['verified', 'experimental', 'copy']) { const l = gunModeList(d.guns, mode, who); if (l.includes(gun)) setGunPick(d, mode, who, l.filter(x => x !== gun)); }
+    delete d.items?.[wdKey(who, gun, '')];
+    delete d.gvAuto[k]; if (!Object.keys(d.gvAuto).length) delete d.gvAuto;
+  }
+  // one version of a gun picked or not, its gun brought or taken with it. fit: put in use, for the standout ones
+  function gunVersion(file, who, v, on, fit) {
+    const d = draftOf(file), key = wdKey(who, v.id, v.gun);
+    d.items ||= {};
+    if (on) { if (!v.hasGun && !gunHas(file, who, v.gun)) gunBring(file, who, v.gun); d.items[key] = {owner: who, item: v.id, gun: v.gun, ...(fit ? {fit: true} : {})}; }
+    else { if (v.full) gvSwapSet(file, who, v, ''); else delete d.items[key]; gunUnbring(file, who, v.gun); }
+  }
+  const gunBlocked = (file, who, v) => sbPend(file, who).has(v.gun) || sbPend(file, who).has(v.id);
+  // the standout weapons whose gun a character lacks and the standout list can't write (guns.py 'needs_gun')
+  const soNeeds = file => [...(S.detail[file]?.guns?.standoutList?.left || []), ...(S.detail[file]?.guns?.standoutMissing || [])].filter(g => g.state === 'needs_gun' && soLack(g).length);
+  const soLack = g => gunWhos().filter(w => !(g.has || []).includes(w));
+  const soOn = (file, g) => soLack(g).every(w => draftOf(file).items?.[wdKey(w, g.id, g.gun)]);
+  const soSet = (file, g, on) => { for (const w of soLack(g)) gunVersion(file, w, {id: g.id, gun: g.gun}, on, true); };
+  const gunWithNote = name => `<span class="gun-with">${ic('plus')}<span>${esc(tkFill('Brings its gun: {0}.', name || ''))}</span></span>`;
+  const needItem = (file, g) => {
+    const on = soOn(file, g), w = weaponArt(g.name, g.gunLabel), held = soLack(g).some(x => gunBlocked(file, x, g)), free = on || (gunAuto() && !held);
+    return `<li class="${on ? 'on' : ''}${free ? '' : ' is-wait'}" data-gq="${esc(gunHay(g))}">${gunZoom(w, g.label, g.gun, g.id, 'pic-zoom', g.gunLabel)}<label><input type="checkbox" data-sk="${esc(g.id)}" ${on ? 'checked' : ''} ${free ? '' : 'disabled'}>
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc(g.gunLabel || '')}</span>${whomNote(file, soLack(g), () => true, soLack(g).filter(w => draftOf(file).items?.[wdKey(w, g.id, g.gun)]))}${
+      free ? gunWithNote(g.gunLabel) : gunWarn([tkFill('Needs its gun first: {0}.', g.gunLabel || ''), held ? T('A story mission not finished in this save gives or sells this weapon.') : ''].filter(Boolean).join(' '))}</label></li>`;
+  };
+  // the page drawn again with the card pressed kept where it was on the screen
+  function gunRedraw(q) {
+    const at = q && $(q)?.closest('li')?.getBoundingClientRect().top;
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+    const el = q && $(q);
+    if (!el) return;
+    if (at != null) window.scrollBy({top: el.closest('li').getBoundingClientRect().top - at, behavior: 'instant'});
+    el.focus({preventScroll: true});
+  }
+  // ---- a word about a card, said beside that card and not in a corner of the window: what is missing, and the button that
+  // settles it. Esc, a press elsewhere or scrolling puts it away
+  let cardPop = null;
+  function cardPopShut(back) { const x = cardPop; cardPop = null; if (!x) return; clearTimeout(x.t); x.el.remove(); x.at?.classList?.remove('is-asked'); if (back) x.at?.querySelector?.('input, button')?.focus({preventScroll: true}); }
+  function cardSay(at, text, {kind = 'warn', label = '', run = null, secs = 0} = {}) {
+    cardPopShut();
+    if (!at || !text) return;
+    const el = document.createElement('div');
+    el.className = `card-pop is-${kind}`; el.setAttribute('role', run ? 'alertdialog' : 'status'); el.setAttribute('aria-label', text); el.dataset.noI18n = '';
+    el.innerHTML = `${ic(kind === 'ok' ? 'check-circle' : 'danger')}<div><p>${esc(text)}</p>${run ? `<button type="button" class="btn small primary" data-pop-run>${ic('plus')}<span>${esc(label)}</span></button>` : ''}</div><button type="button" class="card-pop-x" data-pop-x aria-label="${esc(T('Close'))}">${ic('x')}</button>`;
+    document.body.append(el);
+    const a = at.getBoundingClientRect(), b = el.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, gap = 10;
+    const side = a.right + gap + b.width <= W - 8 ? 'end' : a.left - gap - b.width >= 8 ? 'start' : a.bottom + gap + b.height <= H - 8 ? 'below' : 'above';
+    const x = side === 'end' ? a.right + gap : side === 'start' ? a.left - gap - b.width : Math.min(Math.max(8, a.left), W - b.width - 8), y = side === 'below' ? a.bottom + gap : side === 'above' ? a.top - gap - b.height : a.top;
+    el.dataset.side = side; el.style.left = `${Math.round(x)}px`; el.style.top = `${Math.round(Math.min(Math.max(8, y), H - b.height - 8))}px`;
+    at.classList.add('is-asked');
+    cardPop = {el, at, y: scrollY, t: secs ? setTimeout(() => cardPopShut(), secs * 1000) : 0};
+    el.addEventListener('click', e => { if (e.target.closest('[data-pop-run]')) { cardPopShut(); run(); } else if (e.target.closest('[data-pop-x]')) cardPopShut(true); });
+    if (run) el.querySelector('[data-pop-run]').focus({preventScroll: true});
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cardPop) { e.stopPropagation(); cardPopShut(true); } }, true);
+  document.addEventListener('pointerdown', e => { if (cardPop && !cardPop.el.contains(e.target)) cardPopShut(); }, true);
+  addEventListener('scroll', () => { if (cardPop && Math.abs(scrollY - cardPop.y) > 40) cardPopShut(); }, {passive: true});
+  addEventListener('resize', () => cardPopShut());
+  // why this card can't be ticked, beside it, with the button that adds its gun too when that is all it lacks
+  function cardWhy(li, box) {
+    const s = slotOf(S.slot), why = (li.querySelector('.gun-warn, .gv-full')?.innerText || li.querySelector('.txt .sub:last-child')?.innerText || '').replace(/\s+/g, ' ').trim();
+    if (!why || !s) return;
+    const d = box.dataset, e = d.mv && mvList(s.file).find(e => e.k === d.mv), g = d.sk && soNeeds(s.file).find(g => g.id === d.sk);
+    const go = e && mvWhos(e).some(w => mvState(s.file, e, w).brings) ? () => mvSet(s.file, e, true, true) : g && !soLack(g).some(w => gunBlocked(s.file, w, g)) ? () => soSet(s.file, g, true) : null;
+    const q = e ? `input[data-mv="${d.mv}"]` : `input[data-sk="${d.sk}"]`;
+    cardSay(li, why, go ? {label: T('Add with the gun too'), run: () => { go(); gunRedraw(q); gunRoom($(q)); }} : {});
+  }
+  function gunsFoundBar(show) {
+    const box = document.querySelector('[data-gun-found]');
+    if (!box) return;
+    box.hidden = !show;
+    if (!show) return;
+    const cards = gunCards(), can = cards.filter(c => !gunCardHeld(c)), all = box.querySelector('[data-act="guns-found"]'), none = box.querySelector('[data-act="guns-found-none"]'), n = new Set(cards.map(c => c.li.querySelector('.nm')?.textContent)).size;
+    all.hidden = none.hidden = !n;
+    all.textContent = n === 1 ? T('Pick the one found') : tkFill('Pick the {0} found', nf.format(n)); all.disabled = !can.some(c => !c.x.checked);
+    none.textContent = T('Unpick them'); none.disabled = !cards.some(c => c.x.checked);
+  }
+  function gunsPickFound(on) {
+    const s = slotOf(S.slot);
+    if (!s) return;
+    const d = draftOf(s.file), cards = gunCards(), held = on ? cards.filter(gunCardHeld) : [], name = c => c.li.querySelector('.nm')?.textContent.trim() || '';
+    const todo = cards.filter(c => !held.includes(c) && c.x.checked !== on).map(c => ({sw: c.x.dataset.sw, mg: c.x.dataset.mg, mv: c.x.dataset.mv, sk: c.x.dataset.sk, who: c.x.dataset.gun, mode: c.x.dataset.gunMode, id: c.x.dataset.id, gun: c.x.dataset.gunId}));
+    let n = 0;
+    for (const x of todo.filter(x => x.who)) {
+      if (on && x.mode !== 'legendary' && gunPicksOf(d.guns, x.who).includes(x.id)) continue;      // the same gun in two lists
+      const cur = gunModeList(d.guns, x.mode, x.who).filter(i => i !== x.id);
+      setGunPick(d, x.mode, x.who, on ? [...cur, x.id] : cur); n++;
+    }
+    for (const x of todo.filter(x => x.mg)) { const e = mgList(s.file).find(e => e.id === x.mg); if (e) { mgSet(s.file, e, on, true); n++; } }
+    for (const x of todo.filter(x => x.sw)) { const g = (S.detail[s.file]?.guns?.standoutList?.weapons || []).find(g => g.id === x.sw); if (g) { soPick(d, g, on); n++; } }
+    d.items ||= {};
+    for (const x of todo.filter(x => x.mv)) { const e = mvList(s.file).find(e => e.k === x.mv); if (e) { mvSet(s.file, e, on); n++; } }
+    for (const x of todo.filter(x => x.sk)) { const g = soNeeds(s.file).find(g => g.id === x.sk); if (g) { soSet(s.file, g, on); n++; } }
+    gvPrune(s.file);
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+    $(`[data-act="guns-found${on ? '' : '-none'}"]`)?.focus({preventScroll: true});
+    const names = [...new Set(held.map(name))], out = names.length ? ' ' + tkFill('Left out: {0}. Each card says why.', names.slice(0, 5).join(', ') + (names.length > 5 ? '…' : '')) : '';
+    const over = on ? gunOver(s.file) : '';
+    const said = over || (on ? T(n === 1 ? '1 picked.' : `${nf.format(n)} picked.`) + out : '');
+    if (said) cardSay($('[data-gun-found]'), said, over || out ? {} : {kind: 'ok', secs: 4});
+  }
   function gunsFilter() {
     const root = main.querySelector('[data-gun-scope]');
     if (!root) return;
-    const q = String(S.gunQ || '').trim(), m = q && window.SGSearch ? SGSearch.compile(q) : null;
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
+    const q = String(S.gunQ || '').trim(), m2 = q && window.SGSearch ? SGSearch.compile(q) : null, names = new Set(), held = new Set();
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean), hit = hay => !q || (m2 ? m2.test(SGSearch.prep(hay)) > 0 : words.every(w => hay.toLowerCase().includes(w)));
     for (const li of root.querySelectorAll('[data-gq]')) {
-      const hay = li.dataset.gq;
-      const ok = !q || (m ? m.test(li._gq ||= SGSearch.prep(hay)) > 0 : words.every(w => hay.toLowerCase().includes(w)));
+      const ok = !q || (m2 ? m2.test(li._gq ||= SGSearch.prep(li.dataset.gq)) > 0 : hit(li.dataset.gq));
       li.hidden = !ok;
-      if (ok) shown++;
+      if (ok) { const nm = li.querySelector('.nm')?.textContent.trim() || ''; names.add(nm); if ('have' in li.dataset) held.add(nm); }      // a gun both can have is one
     }
+    const count = document.querySelector('[data-gun-count]');
+    if (count) { gunsFoundBar(!!q && names.size > 0); count.textContent = q && names.size ? (names.size === 1 ? T('1 weapon found.') : tkFill('{0} weapons found.', nf.format(names.size))) + (held.size ? ' ' + tkFill('Already in this save: {0}.', nf.format(held.size)) : '') : ''; }
     for (const g of root.querySelectorAll('.mg3-wgroup, .field.gunfield')) if (g.querySelector('[data-gq]')) g.hidden = !!q && !g.querySelector('[data-gq]:not([hidden])');
-    if (q) for (const d of root.querySelectorAll('details')) if (d.querySelector('[data-gq]:not([hidden])')) d.open = true;
-    const none = root.querySelector('[data-gun-none]');
-    if (none) none.hidden = !q || shown > 0;
+    root.classList.toggle('is-filtering', !!q);       // the explanations step aside: what was looked for comes right under the search
+    for (const d of root.querySelectorAll('details')) if (d.querySelector('[data-gq]')) { const any = !!d.querySelector('[data-gq]:not([hidden])'); d.classList.toggle('no-hit', !!q && !any); if (q && any) d.open = true; }
+    const none = root.querySelector('[data-gun-none]'), box = root.querySelector('[data-gun-out]'), out = q && box ? gunsOut(slotOf(S.slot)?.file).filter(g => !names.has(g.label) && hit(g.hay)) : [];
+    if (box) { box.hidden = !out.length;
+      box.innerHTML = out.length ? `${ic('danger')}<div><strong>${esc(T('These match too, but can’t be added right now:'))}</strong><ul>${out.slice(0, 12).map(g => `<li><b>${esc(g.label)}</b> ${esc(g.why)}</li>`).join('')}${out.length > 12 ? `<li>${esc(tkFill('and {0} more', nf.format(out.length - 12)))}</li>` : ''}</ul></div>` : ''; }
+    if (none) none.hidden = !q || names.size > 0 || out.length > 0;
   }
 
   // ---- weapon variants (1.57.0, Discord "Can someone help me please": a player looking for Donnie's revolver couldn't
@@ -7421,55 +7651,39 @@
     (d.gvSwap ||= {})[key] = kit;
     d.items[key] = {owner: who, item: v.id, gun: v.gun};
   }
+  // who: everyone chosen who can get it; v: the version, with each one's own row in v.per
   const variantItem = (file, who, v) => {
-    const on = !!draftOf(file).items?.[wdKey(who, v.id, v.gun)], ready = gvReady(file, who, v);
-    const swap = v.full ? gvSwapOf(file, who, v) : '', blocked = v.full && !swap;
-    const notes = [v.gunLabel, v.ps5Tested && !v.full ? T('tested on a PS5') : '', v.full ? T('gun full') : '', ready ? '' : T('add the gun first')].filter(Boolean).join(', ');
-    const full = v.full ? `<span class="gv-full help">${sign('caution')}<span>${esc(T(`This gun already has ${v.kits} versions in this save, the most the game keeps.`))} ${esc(T(v.replace?.length ? 'To add this one, pick a version to replace.' : 'None of them can be taken out here, so this one can’t be added.'))}</span></span>${v.replace?.length && v.gunKey ? `
-      <select class="gv-swap" data-gvar-swap="${who}" data-id="${esc(v.id)}" data-gun-id="${esc(v.gun)}" aria-label="${esc(T('Replace a version'))}">
-        <option value="">${esc(T('Don’t replace any'))}</option>${v.replace.map(r => `<option value="${esc(r.id)}" ${r.id === swap ? 'selected' : ''}>${esc(T('Replace:'))} ${esc(r.label)}</option>`).join('')}</select>` : ''}` : '';
-    return `<li class="${on ? 'on' : ''}${ready ? '' : ' is-wait'}${v.full ? ' is-full' : ''}" data-gq="${esc(gunHay(v))}"><label><input type="checkbox" data-gvar="${who}" data-id="${esc(v.id)}" data-gun-id="${esc(v.gun)}" ${on ? 'checked' : ''} ${(ready && !blocked) || on ? '' : 'disabled'}>
-    <span class="pic${weaponArt(v.name, v.gunLabel) ? '' : ' is-fallback'}">${weaponPic(v.name, v.gunLabel)}</span><span class="nm">${esc(v.label)}</span>${wtTag(v.type)}<span class="kind">${esc(notes)}</span></label>${full}</li>`;
+    const g = v.v, st = who.map(w => mvState(file, v, w)), on = mvOn(file, v), can = st.some(x => x.can), lone = gunWhos().length > 1;
+    const of = xs => lone && xs.length < st.length ? `${xs.map(x => whoName(x.w)).join(', ')}: ` : '', need = st.filter(x => !x.full && !x.can), brings = st.filter(x => !x.full && x.can && (x.brings || draftOf(file).gvAuto?.[`${x.w}|${g.gun}`])), story = st.filter(x => !need.includes(x) && x.story);
+    const notes = [g.gunLabel, g.ps5Tested ? T('tested on a PS5') : ''].filter(Boolean).join(', ');
+    const warn = [need.length ? of(need) + tkFill('Needs its gun first: {0}.', g.gunLabel || '') : '', need.some(x => x.held) || story.length ? of([...need.filter(x => x.held), ...story]) + T('A story mission not finished in this save gives or sells this weapon.') : ''].filter(Boolean).join(' ');
+    const full = st.filter(x => x.full).map(x => `<span class="gv-full help">${sign('caution')}<span>${lone ? `<b>${whoName(x.w)}</b>: ` : ''}${esc(T(`This gun already has ${x.v.kits} versions in this save, the most the game keeps.`))} ${esc(T(x.v.replace?.length ? 'To add this one, pick a version to replace.' : 'None of them can be taken out here, so this one can’t be added.'))}</span></span>${x.v.replace?.length && x.v.gunKey ? `
+      <select class="gv-swap" data-gvar-swap="${x.w}" data-id="${esc(g.id)}" data-gun-id="${esc(g.gun)}" aria-label="${esc(T('Replace a version'))}: ${whoName(x.w)}">
+        <option value="">${esc(T('Don’t replace any'))}</option>${x.v.replace.map(r => `<option value="${esc(r.id)}" ${r.id === gvSwapOf(file, x.w, x.v) ? 'selected' : ''}>${esc(T('Replace:'))} ${esc(r.label)}</option>`).join('')}</select>` : ''}`).join('');
+    return `<li class="${on ? 'on' : ''}${can ? '' : ' is-wait'}${full ? ' is-full' : ''}" data-gq="${esc(gunHay(g))}"${can && warn && !need.length && story.length < st.length ? ' data-some' : can && need.length ? ' data-some' : ''}>${gunZoom(weaponArt(g.name, g.gunLabel), g.label, g.gun, g.id, 'pic-zoom', g.gunLabel)}<label><input type="checkbox" data-mv="${esc(v.k)}" data-id="${esc(g.id)}" ${on ? 'checked' : ''} ${can ? '' : 'disabled'}>
+    <span class="pic${weaponArt(g.name, g.gunLabel) ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc(notes)}</span>${whomNote(file, who, () => true, st.filter(x => x.on).map(x => x.w))}${brings.length ? gunWithNote(g.gunLabel) : ''}${gunWarn(warn)}</label>${full}</li>`;
   };
   function variantsSection(s, G) {
     const ch = (G?.characters || []).filter(c => !c.problem && c.variantsOwned != null);
     if (!ch.length) return '';
-    let total = 0;
-    const rows = ch.map(c => {
-      const list = c.variants || [], n = gvPicked(s.file, c.key, list);
-      total += n;
-      if (!list.length) return `<div class="field gunfield"><div class="name">${person(c.key, c.name)}<span class="help">Already has every weapon variant offered here.</span></div><div class="inputs"></div></div>`;
-      const help = `${list.length === 1 ? '1 weapon variant can be added.' : `${nf.format(list.length)} weapon variants can be added.`} <span data-gvar-sum="${c.key}">${gvSum(n)}</span>`;
-      return `<div class="field gunfield"><div class="name">${person(c.key, c.name)}<span class="help">${help}</span></div>
-        <div class="inputs">${mg3Grouped(list, v => v.name, v => variantItem(s.file, c.key, v), 'weapons guns', `mg3-gw-${c.key}`)}</div></div>`;
-    }).join('');
+    const list = mvList(s.file), total = list.filter(e => mvWhos(e).some(w => mvState(s.file, e, w).on)).length;
+    const rows = !list.length ? '<p class="help">Already has every weapon variant offered here.</p>'
+      : `<p class="help">${list.length === 1 ? '1 weapon variant can be added.' : `${nf.format(list.length)} weapon variants can be added.`} <span>${esc(gvSum(total))}</span></p>${mg3Grouped(list, e => e.v.name, e => variantItem(s.file, mvWhos(e), e), 'weapons guns', 'mg3-gw')}`;
     return `<details class="plat-more guns-variants" data-keep="gunVariants" ${S.keep.gunVariants || total ? 'open' : ''}><summary><span class="pm-text"><span>Character and edition weapons</span>${total ? `<span class="mg3-count">${nf.format(total)}</span>` : ''}${riskTag('tested')}</span></summary>
         <div class="plat-more-body"><p class="note">Editions, story characters’ guns and shop finishes, such as Donnie’s H&amp;L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&amp;L .38 and DWNPLY’s K17. It is the same as picking one under Clothes and outfits, Weapon parts.</p>
         <p class="note">Reward and ex-con weapons, such as the Little Friend W-10, are under Standout weapons, with Experimental on, each listed once.</p>
         <p class="note">A weapon variant needs its gun: one the character has, or one picked above in this edit.</p>
         <p class="note">A gun keeps as many versions as the game itself keeps on it: 3 on most guns, up to 8 on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than 3 on one gun isn’t tested on a PS5 yet.</p>
-        <div class="fields">${rows}</div></div></details>`;
+        ${rows}</div></details>`;
   }
   function onGunVariant(el) {
     const s = slotOf(S.slot);
     if (!s) return;
-    const d = draftOf(s.file), who = el.dataset.gvar ?? el.dataset.gvarSwap, id = el.dataset.id, gun = el.dataset.gunId, key = wdKey(who, id, gun);
+    const who = el.dataset.gvarSwap, id = el.dataset.id, gun = el.dataset.gunId;
     const c = S.detail[s.file]?.guns?.characters?.find(x => x.key === who), v = (c?.variants || []).find(x => x.id === id && x.gun === gun);
-    d.items ||= {};
-    if (el.dataset.gvarSwap != null) {                      // a full gun's Replace menu (1.60.0, #364): the Remove and the add together
-      if (v) gvSwapSet(s.file, who, v, el.value);
-      const li = el.closest('li'), box = li?.querySelector('input[data-gvar]');
-      if (box) { box.checked = !!el.value; box.disabled = !el.value; }
-      li?.classList.toggle('on', !!el.value);
-    } else {
-      if (el.checked) d.items[key] = {owner: who, item: id, gun};
-      else if (v?.full) { gvSwapSet(s.file, who, v, ''); const m = el.closest('li')?.querySelector('select[data-gvar-swap]'); if (m) m.value = ''; el.disabled = true; }
-      else delete d.items[key];
-      el.closest('li')?.classList.toggle('on', el.checked);
-    }
-    const sum = $(`[data-gvar-sum="${who}"]`);
-    if (c && sum) sum.textContent = gvSum(gvPicked(s.file, who, c.variants || []));
-    renderPending(); renderCounts();
+    draftOf(s.file).items ||= {};
+    if (v) gvSwapSet(s.file, who, v, el.value);              // a full gun's Replace menu (1.60.0, #364): the Remove and the add together
+    gunRedraw(`select[data-gvar-swap="${who}"][data-id="${id}"][data-gun-id="${gun}"]`);
   }
   // a gun picked off again takes the weapon variants waiting for it with it, as Weapon parts does (wdSet)
   function gvPrune(file) {
@@ -7508,37 +7722,43 @@
       setGunPick(d, 'legendary', w, way === w || way === 'both' ? [...cur, id] : cur);
     }
   }
+  // for whom a way gives it, and the way that gives it to those chosen: both at once, one of them, or as the game's pickup does
+  const soPeople = way => way === 'both' || way === 'pickup' ? ['lucia', 'jason'] : way ? [way] : [];
+  const soOpen = g => gunWhos().filter(w => !(g.has || []).includes(w));
+  function soPick(d, g, on) {
+    const now = soPeople(swWay(d.guns, g.id)), ask = soOpen(g), ways = g.ways || [], want = on ? [...new Set([...now, ...ask])] : now.filter(w => !ask.includes(w)), one = want.filter(w => ways.includes(w));
+    swSet(d, g.id, !want.length ? '' : want.length > 1 && ways.includes('both') ? 'both' : one.length && (want.length === 1 || !ways.includes('pickup')) ? one[0] : on && ways.includes('pickup') ? 'pickup' : '');
+  }
   const standoutItem = (g, way) => {
-    const w = weaponArt(g.name, g.gunLabel), ways = [...new Set([...(g.ways || []), ...(way ? [way] : [])])];
-    const notes = [g.gunLabel, g.story ? T('story weapon') : '', g.ps5Tested ? T('tested on a PS5') : '', (g.withGun || []).length ? T('with the gun') : '',
-      g.edition ? T('edition') : '', g.gameWritten === false && !g.ps5Tested ? T('not seen in a game save') : ''].filter(Boolean).join(', ');
-    const who = `<select class="sw-who" data-sw-who="${esc(g.id)}" aria-label="${esc(T('Who gets it'))}" ${ways.length > 1 ? '' : 'disabled'}>${ways.map(k => `<option value="${k}" ${k === (way || g.way) ? 'selected' : ''}>${esc(T(SW_WAYS[k]))}</option>`).join('')}</select>`;
-    return `<li class="${way ? 'on' : ''}" data-gq="${esc(gunHay(g))}"><label><input type="checkbox" data-sw="${esc(g.id)}" ${way ? 'checked' : ''}>
-    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc(notes)}</span></label>${who}</li>`;
+    const w = weaponArt(g.name, g.gunLabel), ask = soOpen(g), got = soPeople(way), on = ask.length > 0 && ask.every(x => got.includes(x) || (way && !(g.ways || []).includes(x) && !(g.ways || []).includes('both') && !(g.ways || []).includes('pickup')));
+    const notes = [g.gunLabel, g.story ? T('story weapon') : '', g.ps5Tested ? T('tested on a PS5') : '', g.edition ? T('edition') : '', g.gameWritten === false && !g.ps5Tested ? T('not seen in a game save') : ''].filter(Boolean).join(', ');
+    const only = (g.ways || []).length === 1 && g.ways[0] === 'pickup' ? `<span class="kind">${esc(T(SW_WAYS.pickup))}</span>` : '', f = slotOf(S.slot)?.file;
+    return `<li class="${on ? 'on' : ''}" data-gq="${esc(gunHay(g))}">${gunZoom(w, g.label, g.gun, g.id, 'pic-zoom', g.gunLabel)}<label><input type="checkbox" data-sw="${esc(g.id)}" ${on ? 'checked' : ''}>
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.gunLabel)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc(notes)}</span>${only}${whomNote(f, ask, () => true, got.filter(x => ask.includes(x)))}${
+      (g.withGun || []).some(x => ask.includes(x)) ? gunWithNote(g.gunLabel) : ''}${gunWarn(gunStory(gunWho(), g.id))}</label></li>`;
   };
   const standoutSum = (n) => n ? (n === 1 ? '1 standout weapon picked.' : `${nf.format(n)} standout weapons picked.`) : 'None picked yet.';
   const swPicked = (picks, list) => list.filter(g => swWay(picks, g.id)).length;
   function standoutSection(G, picks) {
     const SL = G?.standoutList, SO = G?.standout;
     if (!SL) return '';
-    const list = SL.weapons || [], left = SL.left || [];
-    const needs = left.filter(g => g.state === 'needs_gun'), odd = left.filter(g => g.state === 'layout');
-    const n = swPicked(picks, list);
+    const list = (SL.weapons || []).filter(g => soOpen(g).length), left = [...(SL.left || []), ...(G.standoutMissing || [])];
+    const needs = left.filter(g => g.state === 'needs_gun' && soLack(g).length), odd = left.filter(g => g.state === 'layout');
+    const n = swPicked(picks, list) + needs.filter(g => soOn(slotOf(S.slot)?.file, g)).length;
     const help = list.length ? `${list.length === 1 ? '1 standout weapon can be added.' : `${nf.format(list.length)} standout weapons can be added.`}${SL.owned ? ` ${nf.format(SL.owned)} already found.` : ''}`
       : SL.owned ? 'Lucia and Jason already have every standout weapon that can be added here.' : 'No standout weapons can be added to this save.';
-    const ctl = list.length ? `${mg3Grouped(list, g => g.name, g => standoutItem(g, swWay(picks, g.id)), 'weapons guns', 'mg3-gs')}
+    const file = slotOf(S.slot)?.file, all = [...list, ...needs];
+    const ctl = all.length ? `${mg3Grouped(all, g => g.name, g => needs.includes(g) ? needItem(file, g) : standoutItem(g, swWay(picks, g.id)), 'weapons guns', 'mg3-gs')}
         <p class="note" data-standout-sum>${esc(standoutSum(n))}</p>
-        <div class="row"><button class="btn small" data-act="sw-all" ${n === list.length ? 'disabled' : ''}>Pick all</button>
+        <div class="row"><button class="btn small" data-act="sw-all" ${n === all.length ? 'disabled' : ''}>Pick all</button>
           <button class="btn small quiet" data-act="sw-none" ${n ? '' : 'disabled'}>Clear</button></div>` : '';
     // TODO(pb-): the shared problem card
     const why = SO?.problem && SL.other ? mg3Problem('guns-standout', esc(SO.problem === 'standout_character' ? ERR.save_standout_character : ERR['save_' + SO.problem] || ERR.save_layout_changed), '') : '';
-    const rest = (needs.length ? mg3Problem('guns-standout-gun', `<span>These need their gun first, for Lucia, Jason or both:</span>
-          <span class="mg3-names" data-no-i18n>${esc(needs.map(g => `${g.label} (${g.gunLabel})`).join(', '))}</span>`,
-          'Buy the gun in the game, or add it under Add guns and save. Then they can be picked here.') : '')
+    const rest = ''
       + (odd.length ? mg3Problem('guns-standout-odd', `<span>These can’t be added, because the gun they go under isn’t laid out the way the game writes it:</span>
           <span class="mg3-names" data-no-i18n>${esc(odd.map(g => g.label).join(', '))}</span>`, 'Nothing to do here: pick them up in the game.') : '');
     // 1.56.0 (#194): a story weapon among them (engine guns.STORY_STANDOUT, Gil's Kalinga .50): the story gives it
-    const storyNote = list.some(g => g.id === '64572c77') ? '<p class="note">Gil’s Kalinga .50 is the pistol from the safe-cracking training in Chapter 3: the story gives it to Lucia and Jason. Add it only if you finished that training and didn’t get it.</p>' : '';
+    const storyNote = [...list, ...needs].some(g => g.id === '64572c77') ? '<p class="note">Gil’s Kalinga .50 is the pistol from the safe-cracking training in Chapter 3: the story gives it to Lucia and Jason. Add it only if you finished that training and didn’t get it.</p>' : '';
     return `<details class="plat-more guns-exp" data-keep="standout" ${S.keep.standout || n ? 'open' : ''}><summary><span class="pm-text"><span>Standout weapons</span>${n ? `<span class="mg3-count">${nf.format(n)}</span>` : ''}${riskTag('experimental')}</span></summary>
         <div class="plat-more-body"><p class="note">The reward, ex-con and story weapons the game hands out for jobs, secrets and collectibles, such as Lyle’s H&amp;L .38 and the Little Friend W-10, each listed once. Tick one, then pick who gets it.</p>
         <p class="note">For Lucia, Jason, or both: it goes under that character’s gun and is put in use in place of the finish they had on it. That is the way tested on a PS5. A character without the gun gets the gun too. The parts, camos and platings on the gun’s own kit stay, only not in use: to put that kit back in use, open Clothes and outfits, Weapon parts, pick the gun, and use What this gun has in this save.</p>
@@ -7555,18 +7775,10 @@
   function onStandout(el) {
     const s = slotOf(S.slot);
     if (!s) return;
-    const d = draftOf(s.file), id = el.dataset.sw ?? el.dataset.swWho;
-    const li = el.closest('li'), box = li?.querySelector('[data-sw]'), menu = li?.querySelector('[data-sw-who]');
-    if (el.dataset.sw !== undefined) swSet(d, id, el.checked ? (menu?.value || '') : '');
-    else if (box?.checked) swSet(d, id, el.value);
-    li?.classList.toggle('on', !!box?.checked);
-    const list = S.detail[s.file]?.guns?.standoutList?.weapons || [], n = swPicked(d.guns, list);
-    const sum = $('[data-standout-sum]');
-    if (sum) sum.textContent = standoutSum(n);
-    const all = $('[data-act="sw-all"]'), none = $('[data-act="sw-none"]');
-    if (all) all.disabled = n === list.length;
-    if (none) none.disabled = !n;
-    renderPending(); renderCounts();
+    if (el.dataset.sk) { const g = soNeeds(s.file).find(g => g.id === el.dataset.sk); if (g) soSet(s.file, g, el.checked); gunRedraw(`input[data-sk="${el.dataset.sk}"]`); return; }
+    const g = (S.detail[s.file]?.guns?.standoutList?.weapons || []).find(g => g.id === el.dataset.sw);
+    if (g) soPick(draftOf(s.file), g, el.checked);
+    gunRedraw(`input[data-sw="${el.dataset.sw}"]`);
   }
 
   // ---- the armory: every finish and extra part on the guns a character has, and every weapon and finish discovered
@@ -41151,6 +41363,16 @@
     if (!f.matches?.('[data-eq-form], [data-ic-form]')) return;
     e.preventDefault();
   });
+  // a press anywhere on a weapon's card ticks it or not, not only on the box; one that can't be picked says why
+  document.addEventListener('click', e => {
+    const li = e.target.closest?.('.weapons li, .wd-wgrid li, .wd-list li'), box = li?.querySelector('input[type=checkbox]');
+    if (!li || e.target === box || e.target.closest('button, a, select, option, summary, input')) return;
+    const photo = e.target.closest('.pic') && li.querySelector('[data-act="art-preview"]');       // the picture opens the large one
+    if (photo) { e.preventDefault(); photo.click(); return; }
+    if (!box) return;
+    if (box.disabled) { cardWhy(li, box); return; }
+    if (!e.target.closest('label')) { box.focus({preventScroll: true}); box.click(); }
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     // a garment row of a 3D outfit: a click on the row itself (not one of its controls) highlights its piece
@@ -42152,10 +42374,12 @@
     if (a.startsWith('vsh-')) { onVsh(a, b); return; }
     if (a === 'sw-all' || a === 'sw-none') {       // the Standout weapons list (1.57.0, #271): each weapon's first way, or none
       const s = slotOf(S.slot), d = draftOf(s.file);
+      const seen = gunsSeen();
       for (const g of S.detail[s.file]?.guns?.standoutList?.weapons || []) {
-        if (a === 'sw-none') swSet(d, g.id, '');
-        else if (!swWay(d.guns, g.id)) swSet(d, g.id, g.way);
+        if (seen && !seen.has(g.id)) continue;
+        if (soOpen(g).length) soPick(d, g, a === 'sw-all');
       }
+      for (const g of soNeeds(s.file)) if ((!seen || seen.has(g.id)) && (a === 'sw-none' || (gunAuto() && !soLack(g).some(w => gunBlocked(s.file, w, g))))) soSet(s.file, g, a === 'sw-all');
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
@@ -42177,6 +42401,21 @@
       if (held) toast(sbLeftOut(held, 0, s.file, titles));
       return;
     }
+    if (a === 'gun-who') {
+      S.keep.gunWho = b.dataset.v; try { localStorage.setItem(KEEP_KEY, JSON.stringify(S.keep)); } catch { /* private window */ }
+      S.mainKey = ''; renderMain(); $(`[data-act="gun-who"][data-v="${b.dataset.v}"]`)?.focus({preventScroll: true});
+      return;
+    }
+    if ((a === 'guns-all' || a === 'guns-none') && b.dataset.who === 'all') {      // the lists with each gun once
+      const f = slotOf(S.slot).file, seen = gunsSeen(), list = mgList(f, b.dataset.gunMode).filter(e => !seen || seen.has(e.id)), on = a === 'guns-all', late = [];
+      for (const e of list) { mgSet(f, e, on, true); if (on) for (const w of mgWhos(e)) if (sbPend(f, w).has(e.id) && !mgHas(f, e, w)) late.push([w, e.id]); }
+      gvPrune(f);
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      const at = $(`[data-act="guns-all"][data-gun-mode="${b.dataset.gunMode}"][data-who="all"]`), over = on ? gunOver(f) : '';
+      if (at && (over || late.length)) cardSay(at, over || sbLeftOut(late.length, 0, f, late.flatMap(([w, id]) => sbFrom(f, w, [id]))));
+      return;
+    }
+    if (a === 'guns-found' || a === 'guns-found-none') { gunsPickFound(a === 'guns-found'); return; }
     if (a === 'guns-all' || a === 'guns-none') {
       const s = slotOf(S.slot), d = draftOf(s.file), who = b.dataset.who, mode = b.dataset.gunMode || 'verified';
       const c = S.detail[s.file]?.guns?.characters?.find(x => x.key === who);
@@ -43493,8 +43732,9 @@
       return;
     }
     if (el.dataset.gun && el.type === 'checkbox') onGun(el);
-    if ((el.dataset.sw && el.type === 'checkbox') || el.dataset.swWho) onStandout(el);   // the Standout weapons list (1.57.0)
-    if (el.dataset.gvar && el.type === 'checkbox') onGunVariant(el);
+    if (el.dataset.mg || el.dataset.mv) { onMerged(el); return; }        // one card for Lucia and Jason
+    if (el.type === 'checkbox' && (el.dataset.sw || el.dataset.sk || el.dataset.gvar || (el.dataset.gun && el.dataset.gunMode))) { const q = el.dataset.sk ? `input[data-sk="${el.dataset.sk}"]` : el.dataset.gvar ? `input[data-gvar="${el.dataset.gvar}"][data-id="${el.dataset.id}"][data-gun-id="${el.dataset.gunId}"]` : ''; queueMicrotask(() => { gunsFilter(); gunRoom(el.isConnected || !q ? el : $(q)); }); }
+    if ((el.dataset.sw || el.dataset.sk) && el.type === 'checkbox') onStandout(el);   // the Standout weapons list (1.57.0)
     if (el.dataset.gvarSwap != null && el.tagName === 'SELECT') onGunVariant(el);
     if (el.dataset.arm && el.type === 'checkbox') onArmory(el);
     if (el.dataset.wdItem !== undefined && el.type === 'checkbox') onWardrobe(el);
@@ -43565,6 +43805,7 @@
     if (el.dataset.clRedraw !== undefined && el.type === 'checkbox') onCharLooksRedraw(el);   // Character looks: EXPERIMENTAL first-zone redraw (vickiredraw2-164)
     if (el.dataset.clSlider !== undefined && el.type === 'range') onCharLooksSlider(el, true);   // Character looks: a body slider let go
     if (el.dataset.consQ !== undefined) { onConsCount(el, true); return; }   // a consumable's count (1.58.x), left: as typed, or back
+    if (el.dataset.gunAuto !== undefined) { S.keep.gunAuto = el.checked; try { localStorage.setItem(KEEP_KEY, JSON.stringify(S.keep)); } catch { /* private window */ } S.mainKey = ''; renderMain(); $('[data-gun-auto]')?.focus({preventScroll: true}); return; }
     if (el.dataset.consExp !== undefined) {        // the Consumables tab's Experimental switch (this browser): never-seen pocket items
       consExpSet(el.checked);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();

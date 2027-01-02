@@ -48,7 +48,7 @@ TEXTS = [lab for lab, _ in wt.TYPES.values()] + WT_MORE + [
     'K17. It is the same as picking one under Clothes and outfits, Weapon parts.',   # 1.57.0 (#271): the rewards are under Standout weapons
     'A weapon variant needs its gun: one the character has, or one picked above in this edit.',
     'Already has every weapon variant offered here.', '{0} weapon variants can be added.', '{0} weapon variant can be added.',
-    '{0} picked.', 'add the gun first', 'Also found under other guns:']
+    '{0} picked.', 'Also found under other guns:']
 
 
 def cut(js, start, end):
@@ -151,18 +151,20 @@ class GunsTab(unittest.TestCase):
 
     def test_the_page_writes_the_same_pick(self):
         body = cut(JS, 'function onGunVariant(el)', 'function gvPrune(file)')
-        self.assertIn('key = wdKey(who, id, gun)', body)
-        self.assertIn('if (el.checked) d.items[key] = {owner: who, item: id, gun};', body)
-        self.assertIn('else delete d.items[key];', body)            # 1.60.0 (#364): a full gun's pick takes its Replace off first
+        self.assertIn('gvSwapSet(s.file, who, v, el.value)', body)
+        one = cut(JS, 'function gunVersion(file, who, v, on, fit)', 'const gunBlocked')        # one card, for everyone chosen
+        self.assertIn('key = wdKey(who, v.id, v.gun)', one)
+        self.assertIn('d.items[key] = {owner: who, item: v.id, gun: v.gun,', one)
+        self.assertIn('else delete d.items[key];', one)            # 1.60.0 (#364): a full gun's pick takes its Replace off first
         wd = cut(JS, 'function wdSet(file, who, e, gun, on)', 'const WD_ADD_ALL_SKIP')
         self.assertIn('d.items[key] = {owner: who, item: e.id, ...(gun ? {gun} : {})};', wd)
-        self.assertIn("if (el.dataset.gvar && el.type === 'checkbox') onGunVariant(el);", JS)
+        self.assertIn('if (el.dataset.mg || el.dataset.mv) { onMerged(el); return; }', JS)
         sec = cut(JS, 'function gunsSection(s, d)', '// ---- weapon variants (1.57.0')
         self.assertIn('${gunFind()}', sec)
         self.assertIn('${variantsSection(s, G)}', sec)
         self.assertIn('data-gun-scope', sec)
         # a gun picked off takes the variants waiting for it with it, wherever a gun pick changes
-        self.assertEqual(JS.count('gvPrune(s.file);'), 3)
+        self.assertEqual(JS.count('gvPrune(s.file);'), 5)        # and the two presses that pick many
 
 
 NODE = r"""

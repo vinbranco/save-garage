@@ -223,11 +223,9 @@ class Page(unittest.TestCase):
         self.assertIn("riskTag('experimental')", sec)
         self.assertIn('data-act="sw-all"', sec)
         item = self.cut('  const standoutItem = (g, way) =>', '  const standoutSum')
-        self.assertIn('data-sw-who="${esc(g.id)}"', item)
-        self.assertIn("aria-label=\"${esc(T('Who gets it'))}\"", item)
-        self.assertIn("esc(T(SW_WAYS[k]))", item)
-        self.assertIn("if ((el.dataset.sw && el.type === 'checkbox') || el.dataset.swWho) onStandout(el);", JS)
-        self.assertIn('.weapons.guns li:not(.on) .sw-who { display: none; }', (ROOT / 'ui' / 'styles.css').read_text('utf-8'))
+        self.assertIn('whomNote(', item)                       # one choice of who gets it, over every list
+        self.assertIn("aria-label=\"${esc(T('Who gets it'))}\"", JS[JS.index('  const gunWhoBar = '):][:900])
+        self.assertIn("if ((el.dataset.sw || el.dataset.sk) && el.type === 'checkbox') onStandout(el);", JS)
 
     def test_the_page_sends_the_same_keys(self):
         """swWay / swSet in node: each way is exactly way_choice's keys, and they read back as that way."""
@@ -235,7 +233,7 @@ class Page(unittest.TestCase):
         import subprocess
         if not shutil.which('node'):
             self.skipTest('node not here')
-        body = self.cut('  const standoutPicks = g =>', '  const standoutItem = (g, way) =>')
+        body = self.cut('  const standoutPicks = g =>', '  // for whom a way gives it')
         body += self.cut('  function setStandout(d, ids)', '  // a weapon ticked or not')
         body += self.cut('  const gunModeList = (picks, mode, who) =>', '  const gunTotalSlots')
         body += self.cut('  function setGunPick(d, mode, who, ids)', '  function onGun(el)')

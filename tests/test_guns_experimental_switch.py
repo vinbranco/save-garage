@@ -98,7 +98,7 @@ class Page(unittest.TestCase):
         self.assertNotIn('show up in the loadout', sec)
         self.assertNotIn('weapon wheel yet', self.js)
         self.assertIn('data-guns-exp', sec)
-        self.assertIn("const adds = expOn ? `<div class=\"fields\">${rows}</div>${copySection}${expSection}` : '';", sec)
+        self.assertIn("const adds = expOn ? `<div class=\"gun-people\">${rows}</div>${mgSection(s.file, 'verified')}${copySection}${expSection}` : '';", sec)
         self.assertIn("${expOn ? standout : ''}${armory}", sec)   # standout weapons wait too (1.53.1, one list in 1.57.0); finishes, parts and discovery stay
         done = cut(self.js, "    if (a === 'guns-complete' || a === 'guns-complete-clear') {", "    if (a === 'guns-all'")
         self.assertIn('gunsExpOn(s.file)', done)

@@ -744,17 +744,21 @@ def read(b):
             c['variants'] = [v for v in c['variants'] if int(v['id'], 16) not in STANDOUT_KITS]
         except fl.FeatureError:
             c['variants'], c['variantsOwned'] = [], None
+        import gunrest                                              # what the character has, and what the lists leave out
+        c.update(gunrest.read(view, who, {g['id'] for k in ('offered', 'owned', 'left', 'experimental', 'experimentalOwned', 'experimentalLeft') for g in c[k]}))
         chars.append(c)
     so = _standout_read(b, views, invs)
     cands = _weapon_candidates()
     disc = None if found is None else {'missing': sum(1 for h, g in cands.items() if g == 'seen' and h not in found),
                                        'missingNamedFinishes': sum(1 for h, g in cands.items() if g == 'named-finish' and h not in found)}
+    import gunrest
+    so_list = _standout_list(views, chars, so)
     return {'feature': FEATURE, 'characters': chars, 'discover': disc, 'itemLimit': ITEM_LIMIT, 'itemReserve': ITEM_RESERVE, 'itemMax': ITEM_MAX,
             'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM,
             'notOffered': {who: [dict(zip(('label', 'kind'), _label(sp)), id=fl.hexid(J(sp)), name=sp, type=_type(sp)) for sp in gundata.NOT_OFFERED[who]]
                            for who, _, _ in CHARACTERS},
             'legendaryWorking': LEGENDARY_WORKING, 'addWorking': ADD_WORKING, 'addedTo': ADDED_TO, 'risk': 'experimental',
-            'standout': so, 'standoutList': _standout_list(views, chars, so)}
+            'standout': so, 'standoutList': so_list, 'standoutMissing': gunrest.missing(chars, so_list)}
 
 
 # ---------------------------------------------------------------- one Standout weapons list (1.57.0, GitHub #271)

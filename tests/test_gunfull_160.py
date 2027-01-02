@@ -251,9 +251,9 @@ class ThePage(unittest.TestCase):
 
     def test_a_full_gun_waits_for_a_version_to_replace(self):
         body = JS[JS.index('  const variantItem = (file, who, v) => {'):JS.index('  function variantsSection(s, G) {')]
-        self.assertIn("blocked = v.full && !swap", body)
-        self.assertIn("(ready && !blocked) || on ? '' : 'disabled'", body)
-        self.assertIn("v.ps5Tested && !v.full ? T('tested on a PS5')", body)   # not claimed for a full gun
+        state = JS[JS.index('  function mvState('):JS.index('  const mvOn = ')]               # one card for Lucia and Jason
+        self.assertIn("can: on || (v.full ? false : own || (gunAuto() && !held))", state)
+        self.assertIn("${can ? '' : 'disabled'}", body)
         self.assertIn('data-gvar-swap=', body)
         self.assertIn('gunGear', JS[JS.index('  function gvSwapSet('):JS.index('  const variantItem = ')])
 

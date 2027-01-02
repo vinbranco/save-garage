@@ -7182,3 +7182,59 @@ details.cp3-details pre { max-width: 100%; overflow-x: auto; }
 .sg-flash { animation: sg-flash 1.2s ease-out; }
 @keyframes sg-flash { 0%, 40% { box-shadow: 0 0 0 6px rgb(243 65 60 / .65); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .sg-flash { animation: none; } }
+/* GUNS FOR BOTH: who gets them, one card each, and a word beside the card pressed */
+.gl-i:is(.is-have, .is-safe) { color: var(--sg-text-2); }
+.ar-st.is-have { color: var(--ar-ok); }
+.weapons li:has(input[type=checkbox]:not(:disabled)), .wd-wgrid li:has(input:not(:disabled)) { cursor: pointer; }
+.weapons li:has(> label > input:disabled), .wd-wgrid li:has(input:disabled) { cursor: help; }
+.weapons li input:disabled, .wd-wgrid li input:disabled, .wd-list li input:disabled { pointer-events: none; }   /* so the press reaches the card, which says why */
+.gun-warn { display: flex; align-items: flex-start; gap: .3rem; color: var(--sg-sign-yellow-text); font-size: var(--sg-text-label); line-height: 1.3; }
+.gun-warn .icon { flex: none; width: .95rem; height: .95rem; margin-top: .1rem; }
+.gun-out { display: flex; gap: .7rem; margin: 0 0 var(--sg-space-4); padding: .8rem 1rem; border: 1px solid var(--sg-sign-yellow-text); border-radius: var(--sg-radius-sm); }
+.gun-out[hidden] { display: none; }
+.gun-out > .icon { flex: none; width: 1.3rem; height: 1.3rem; color: var(--sg-sign-yellow-text); }
+.gun-out ul { margin: .35rem 0 0; padding: 0; list-style: none; color: var(--sg-text-2); }
+.toast.warn .icon { color: var(--sg-sign-yellow-text); }
+.gun-found { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 var(--sg-space-3); }
+.gun-found[hidden] { display: none; }
+.gun-found .note { margin: 0; }
+.weapons.guns li.is-wait { opacity: 1; }
+.gun-with { display: flex; align-items: flex-start; gap: .3rem; color: var(--sg-sign-green-text); font-size: var(--sg-text-label); line-height: 1.3; }
+.gun-with .icon { flex: none; width: .9rem; height: .9rem; margin-top: .1rem; }
+.weapons.guns li.is-wait :is(.gun-warn) { opacity: 1; }
+.weapons li.is-asked { outline: 2px solid var(--sg-sign-yellow-text); outline-offset: 2px; }
+.card-pop { position: fixed; z-index: 80; display: flex; gap: .7rem; width: max-content; max-width: min(21rem, calc(100vw - 1rem)); padding: .85rem 2.4rem .85rem .9rem; border: 1px solid var(--sg-sign-yellow-text); border-radius: var(--sg-radius-sm);
+  background: var(--sg-surface-3, var(--sg-surface-2)); color: var(--sg-text-1); box-shadow: 0 14px 34px rgb(0 0 0 / .6); }
+.card-pop.is-ok { border-color: var(--sg-sign-green-text); }
+.card-pop > .icon { flex: none; width: 1.3rem; height: 1.3rem; color: var(--sg-sign-yellow-text); }
+.card-pop.is-ok > .icon { color: var(--sg-sign-green-text); }
+.card-pop p { margin: 0; line-height: 1.4; }
+.card-pop p + .btn { margin-top: .65rem; }
+.card-pop-x { position: absolute; top: .35rem; inset-inline-end: .35rem; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border: 0; border-radius: var(--sg-radius-xs); background: none; color: var(--sg-text-2); cursor: pointer; }
+.card-pop-x:hover { color: var(--sg-text-1); } .card-pop-x .icon { width: .95rem; height: .95rem; }
+.card-pop[data-side="end"]::before, .card-pop[data-side="start"]::before { content: ''; position: absolute; top: 1.1rem; width: .7rem; height: .7rem; background: inherit; border: inherit; border-width: 0 0 1px 1px; transform: rotate(45deg); }
+.card-pop[data-side="end"]::before { left: calc(-.35rem - 1px); } .card-pop[data-side="start"]::before { right: calc(-.35rem - 1px); transform: rotate(225deg); }
+.gun-who { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 var(--sg-space-4); }
+.gun-who-t { margin-inline-end: .2rem; font-weight: 600; }
+.gun-who-b { display: inline-flex; align-items: center; gap: .6rem; min-height: 3rem; padding: .35rem 1.1rem .35rem .45rem; border: 1px solid var(--sg-line-2); border-radius: 999px; background: none; color: var(--sg-text-1); font: inherit; font-weight: 600; cursor: pointer; }
+.gun-who-b:hover { border-color: rgb(255 255 255 / .4); }
+.gun-who-b.is-on { border-color: var(--sg-sign-green-text); box-shadow: 0 0 0 1px var(--sg-sign-green-text) inset; }
+.gun-who-b > .icon { width: 1.1rem; height: 1.1rem; color: var(--sg-sign-green-text); }
+.who-pics { display: inline-flex; flex: none; }
+.who-pics img { width: 2.2rem; height: 2.2rem; border: 2px solid var(--sg-tube-lucia); border-radius: 50%; object-fit: cover; }
+.who-pics img.is-jason { border-color: var(--sg-tube-jason); }
+.who-pics img + img { margin-inline-start: -.7rem; }
+.gun-whom { display: flex; align-items: center; gap: .4rem; color: var(--sg-text-3); font-size: var(--sg-text-label); line-height: 1.25; }
+.gun-whom .who-pics img { width: 1.45rem; height: 1.45rem; border-width: 1px; }
+.gun-whom .who-pics img + img { margin-inline-start: -.45rem; }
+.gun-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--sg-space-4); margin: 0 0 var(--sg-space-4); }
+.gun-person { display: grid; gap: .6rem; align-content: start; }
+.is-filtering :is([data-act="guns-all"], [data-act="guns-none"], [data-act="sw-all"], [data-act="sw-none"]), .mg3-guns .is-filtering > p.help, .is-filtering > p.help.help, .is-filtering .gun-people { display: none; }   /* the one button by the filters does it */
+.weapons .pic { cursor: zoom-in; }
+.weapons li:has(> .pic-zoom) .pic { position: relative; }
+.gun-have { display: grid; gap: .3rem; justify-items: start; padding: .5rem .6rem .7rem; }
+.gun-has { position: absolute; top: .5rem; inset-inline-start: .5rem; z-index: 1; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #1f8f58; color: #fff; } .gun-has .icon { width: .9rem; height: .9rem; }
+.weapons.guns li.is-have { position: relative; border-style: dashed; cursor: default; }
+.gun-found [hidden] { display: none; }
+.is-filtering .plat-more-body :is(p.note, p.help, .more-help) { display: none; }
+.gun-auto { margin: 0 0 var(--sg-space-4); font-size: var(--sg-text-small); }
