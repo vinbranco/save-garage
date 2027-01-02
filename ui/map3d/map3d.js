@@ -73,8 +73,10 @@ export function webglOK() {
 export async function createMap3d(host, opts = {}) {
   ensureCss();
   const app = opts.mode === 'app';
-  const tr = opts.t || (s => s);
+  const tr = opts.t || (s => window.SGI18N?.tr(s) ?? s);      // the page's own translation
   const t = (s, ...a) => a.length ? tr(s).replace(/\{(\d+)\}/g, (_, i) => a[+i] ?? '') : tr(s);
+  // a category's name in the page's language; "Cars - Sport" by its parts
+  const cn = c => { const m = /^Cars - (.+)$/.exec(c.name); return m ? `${t('Cars')} - ${t(m[1])}` : t(c.name); };
   const nf = new Intl.NumberFormat(undefined);
   const KEY = (opts.storage || 'sg-map3d') + '/';
   const store = {
@@ -719,12 +721,12 @@ export async function createMap3d(host, opts = {}) {
         if (!c) return '';
         const k = C.byId.get(id), fd = k?.found || 0;
         return `<div class="lm3-cat" role="treeitem" aria-selected="false" data-cat="${esc(id)}">
-          <label><input type="checkbox" data-cat-on="${esc(id)}" ${on.has(id) ? 'checked' : ''}>${iconSvg(c, 20)}<span class="lm3-cname"${c.own ? '' : ' data-no-i18n'}>${esc(c.name)}</span></label>
+          <label><input type="checkbox" data-cat-on="${esc(id)}" ${on.has(id) ? 'checked' : ''}>${iconSvg(c, 20)}<span class="lm3-cname" data-no-i18n>${esc(cn(c))}</span></label>
           <span class="lm3-count" data-no-i18n>${fd ? `${nf.format(fd)}/${nf.format(c.n)}` : nf.format(c.n)}</span>
-          <button type="button" class="lm3-only" data-only="${esc(id)}" aria-label="${esc(t('Only {0}', c.name))}" title="${esc(t('Only this'))}">${SVG.only}</button></div>`;
+          <button type="button" class="lm3-only" data-only="${esc(id)}" aria-label="${esc(`${t('Only this')}: ${cn(c)}`)}" title="${esc(t('Only this'))}">${SVG.only}</button></div>`;
       }).join('');
       return `<div class="lm3-group${open[gr.id] ? ' is-open' : ''}" role="treeitem" aria-expanded="${!!open[gr.id]}" data-group="${esc(gr.id)}">
-        <div class="lm3-ghead"><input type="checkbox" data-group-on="${esc(gr.id)}" aria-label="${esc(t('Show {0}', t(gr.name)))}" ${st === 'on' ? 'checked' : ''}>
+        <div class="lm3-ghead"><input type="checkbox" data-group-on="${esc(gr.id)}" aria-label="${esc(`${t('Show')}: ${t(gr.name)}`)}" ${st === 'on' ? 'checked' : ''}>
           <button type="button" class="lm3-gname" data-act="group" aria-expanded="${!!open[gr.id]}">${SVG.chev}<span>${esc(t(gr.name))}</span></button>
           <span class="lm3-count" data-no-i18n>${gc.found ? `${nf.format(gc.found)}/${nf.format(n)}` : nf.format(n)}</span></div>
         <div class="lm3-cats" role="group">${rows}</div></div>`;
@@ -792,7 +794,7 @@ export async function createMap3d(host, opts = {}) {
     updateStates();
     if (o.fly) fly({x: PL.x[g], y: PL.y[g], dist: Math.min(cam.dist, 900)});
     card();
-    say(placeText(PL, g).title + ', ' + c.name);
+    say(placeText(PL, g).title + ', ' + cn(c));
     writeHash();
   }
   function closeCard() {
@@ -811,7 +813,7 @@ export async function createMap3d(host, opts = {}) {
     const tier = PL.tier[g], lvSel = TELEPORT_LEVEL[tier];
     cd.innerHTML = `
       <div class="lm3-chead">${iconSvg(c, 30)}<div class="lm3-ctitle"><h3 data-no-i18n>${esc(x.title)}</h3>
-        <p class="lm3-cpath"><span>${esc(gr ? t(gr.name) : '')}</span> <span aria-hidden="true">›</span> <span data-no-i18n>${esc(c.name)}</span></p></div>
+        <p class="lm3-cpath"><span>${esc(gr ? t(gr.name) : '')}</span> <span aria-hidden="true">›</span> <span data-no-i18n>${esc(cn(c))}</span></p></div>
         <button type="button" class="lm3-icon" data-act="close" aria-label="${esc(t('Close'))}">${SVG.x}</button></div>
       <p class="lm3-cline">${levelBadge(g)} <span data-no-i18n>${esc(placeName(PL.x[g], PL.y[g]))}</span></p>
       ${x.sub ? `<p class="lm3-csub" data-no-i18n>${esc(x.sub)}</p>` : ''}
@@ -906,7 +908,7 @@ export async function createMap3d(host, opts = {}) {
       else if (r.kind === 'link') { icon = `<span class="lm3-ricon">${SVG.link}</span>`; label = esc(t('Open this map link')); }
       else if (r.kind === 'place') { icon = `<span class="lm3-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = esc(t({county: 'County', town: 'Town', area: 'Area'}[r.sub] || 'Area')); }
       else if (r.kind === 'cat') { const c = PL.cats.find(x => x.id === r.cat) || META_CATS.find(x => x.id === r.cat); icon = c ? iconSvg(c, 20) : ''; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = esc(t('{0} places, show only these', nf.format(r.n || c?.n || 0))); }
-      else if (r.kind === 'marker') { const x = placeText(PL, r.g); icon = iconSvg(x.cat, 20); label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = `<span data-no-i18n>${esc(x.cat.name)}, ${esc(placeName(PL.x[r.g], PL.y[r.g]))}</span>`; badge = levelBadge(r.g); }
+      else if (r.kind === 'marker') { const x = placeText(PL, r.g); icon = iconSvg(x.cat, 20); label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = `<span data-no-i18n>${esc(cn(x.cat))}, ${esc(placeName(PL.x[r.g], PL.y[r.g]))}</span>`; badge = levelBadge(r.g); }
       else if (r.kind === 'interior') { icon = `<span class="lm3-ricon">${SVG.layers}</span>`; label = `<span>${esc(t(INTERIOR_KIND[r.ikind] || 'Interior'))}</span>`; sub = `<span data-no-i18n>${esc(r.place)}</span>`; const b = PL.interiors[r.i]; if (b?.[6] >= 2) badge = `<span class="lm3-badge k-floor">${esc(t('{0} floors', b[6]))}</span>`; }
       else if (r.kind === 'spot') { icon = `<span class="lm3-ricon">${SVG.pin}</span>`; label = `<span data-no-i18n>${esc(r.label)}</span>`; sub = `<span data-no-i18n>${esc(r.sub || '')}</span>`; }
       html += `<button type="button" role="option" id="lm3-r${i}" class="lm3-result" data-r="${i}" aria-selected="${i === active}">${icon}<span class="lm3-rtext"><span class="lm3-rlabel">${label}</span>${sub ? `<small>${sub}</small>` : ''}</span>${badge}</button>`;

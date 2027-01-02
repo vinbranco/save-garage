@@ -7138,7 +7138,7 @@
         const count = `<span class="vh" id="${id}-ql">How many</span><input type="number" class="cons-q" id="${id}-q" inputmode="numeric" min="0" max="${Math.max(x.max, x.value)}" step="1" value="${now}" data-cons-q data-who="${c.key}" data-id="${x.id}" aria-labelledby="${id}-ql ${names}" ${full ? 'disabled' : ''}>`;
         const ctl = [count, now < x.max ? btn('cons-max', 'b', 'Max', '', full) : on ? '' : '<span class="cons-done">Maxed out</span>',
           now > 0 ? btn('cons-zero', 'r', 'Remove', ' quiet') : '', on ? btn('cons-undo', 'u', 'Undo', ' quiet') : ''].join('');
-        return `<li class="${on ? 'on' : ''}${on && now === 0 ? ' gone' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(x.label)}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T(x.unseen ? 'Doesn’t show in the game' : 'Never seen in a save'))}</span>` : ''}</span>
+        return `<li class="${on ? 'on' : ''}${on && now === 0 ? ' gone' : ''}"><span class="nm" id="${id}-n"><span data-no-i18n>${esc(T(x.label))}</span>${x.experimental ? ` <span class="wd-tag mammo-new">${esc(T(x.unseen ? 'Doesn’t show in the game' : 'Never seen in a save'))}</span>` : ''}</span>
           <span class="mg3-bar" aria-hidden="true"><i style="--f: ${x.max ? Math.min(1, now / x.max).toFixed(3) : 0}"></i></span>
           <span class="n">${nf.format(now)} of ${nf.format(x.max)}</span><span class="was">${on ? `was ${nf.format(x.value)}` : ''}</span><span class="cons-ctl">${ctl}</span></li>`;
       }).join('');
@@ -7224,18 +7224,20 @@
 
   // ---- guns: add the guns a character doesn't have yet (guns.py), copy a gun between characters, and experimental recipes
   // a gun as a tile: its picture (or class icon), its name and its kind; the names are the game's, never translated
+  // what kind of gun it is, in the page's language: "Military pistol (burst)"
+  const kindSay = k => { const m = /^(.+) (\([a-z]+\))$/.exec(k || ''); return m ? `${T(m[1])} ${T(m[2])}` : k ? T(k) : ''; };
   const gunTile = g => {
     const w = weaponArt(g.name, g.label);
     const pic = w
-      ? `<button type="button" class="pic pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" aria-label="${esc(T(`Preview ${g.label}`))}">${weaponPic(g.name, g.label)}</button>`
+      ? `<button type="button" class="pic pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" aria-label="${esc((`${T('Preview')}: ${g.label}`))}">${weaponPic(g.name, g.label)}</button>`
       : `<span class="pic is-fallback">${weaponPic(g.name, g.label)}</span>`;
-    return `<li data-gq="${esc(gunHay(g))}">${pic}<span class="nm">${esc(g.label)}</span>${wtTag(g.type)}${g.kind ? `<span class="kind">${esc(g.kind)}</span>` : ''}</li>`;
+    return `<li data-gq="${esc(gunHay(g))}">${pic}<span class="nm">${esc(g.label)}</span>${wtTag(g.type)}${g.kind ? `<span class="kind">${esc(kindSay(g.kind))}</span>` : ''}</li>`;
   };
   const gunItem = (who, g, on, mode = 'verified') => {
     const w = weaponArt(g.name, g.label);
-    const zoom = w ? `<button type="button" class="pic-zoom" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" title="Preview" aria-label="${esc(T(`Preview ${g.label}`))}">${ic('zoom')}</button>` : '';
+    const zoom = w ? `<button type="button" class="pic-zoom" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(g.label)}" data-sub="${esc(g.kind || '')}" title="Preview" aria-label="${esc((`${T('Preview')}: ${g.label}`))}">${ic('zoom')}</button>` : '';
     return `<li class="${on ? 'on' : ''}" data-gq="${esc(gunHay(g))}">${zoom}<label><input type="checkbox" data-gun="${who}" data-gun-mode="${mode}" data-id="${esc(g.id)}" ${on ? 'checked' : ''}>
-    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.label)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc([g.kind, g.ammo ? `×${nf.format(g.ammo)}` : '', mode === 'copy' && g.parts ? `${nf.format(g.parts)} ${g.parts === 1 ? 'part' : 'parts'}` : ''].filter(Boolean).join(' '))}</span>${gunNew(g)}</label></li>`;
+    <span class="pic${w ? '' : ' is-fallback'}">${weaponPic(g.name, g.label)}</span><span class="nm">${esc(g.label)}</span>${wtTag(g.type)}<span class="kind">${esc([kindSay(g.kind), g.ammo ? `×${nf.format(g.ammo)}` : '', mode === 'copy' && g.parts ? `${nf.format(g.parts)} ${g.parts === 1 ? 'part' : 'parts'}` : ''].filter(Boolean).join(' '))}</span>${gunNew(g)}</label></li>`;
   };
   // 1.55.0 (guns.py NEW IN 1.55.0): a gun or thrown weapon new in this version, not tested on a PS5, and where it turns up
   const gunNew = g => g.new ? `<span class="kind gun-new">${esc(T(g.arrives === 'wheel' ? 'New, not tested on a PS5. Goes to the weapon wheel.' : 'New, not tested on a PS5. Goes to the car’s trunk.'))}</span>` : '';
@@ -10293,7 +10295,7 @@
       ${art?.removable ? `<button type="button" class="btn small quiet" data-act="of-art-remove" data-key="${esc(art.key)}" title="Remove photo" aria-label="Remove photo">${ic('trash')}</button>` : ''}
     </div>` : '';
     const artThumb = art
-      ? `<div class="opv-photo"><button type="button" class="opv-photo-btn pic-btn" data-act="art-preview" data-kind="outfit" data-src="${esc(art.src)}" data-title="${esc(title || whoName(who))}" aria-label="${esc(T(`Preview ${title || whoName(who)}`))}"><img src="${esc(art.src)}" alt="${esc(title || '')}" loading="lazy" decoding="async"></button><span class="wd-zoom-hint" aria-hidden="true">${ic('zoom')}</span></div>` : '';
+      ? `<div class="opv-photo"><button type="button" class="opv-photo-btn pic-btn" data-act="art-preview" data-kind="outfit" data-src="${esc(art.src)}" data-title="${esc(title || whoName(who))}" aria-label="${esc((`${T('Preview')}: ${title || whoName(who)}`))}"><img src="${esc(art.src)}" alt="${esc(title || '')}" loading="lazy" decoding="async"></button><span class="wd-zoom-hint" aria-hidden="true">${ic('zoom')}</span></div>` : '';
     const renderPiece = it => `<li class="opv-piece${it.clash ? ' is-clash' : ''}${it.hides ? ' is-danger' : ''}"${in3d && !look ? ` data-w3d-row="${esc(it.id)}"` : ''}>
         <div class="opv-piece-main">
           <span class="opv-piece-nm"${it.anon ? '' : ' data-no-i18n'}>${esc(it.label)}</span>
@@ -15575,7 +15577,7 @@
       }).join('');
       const selE = X.byId.get(W.gun), selArt = selE && weaponArt(selE.n, selE.t || selE.name);
       const selBanner = selE ? `<div class="wd-gun-banner">
-        ${selArt ? `<button type="button" class="wd-gun-hero pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(selArt[1])}" data-title="${esc(selE.name)}" aria-label="${esc(T(`Preview ${selE.name}`))}"><img src="art/weapons/${esc(selArt[1])}" width="${selArt[2]}" height="${selArt[3]}" alt="" decoding="async"></button>` : `<span class="wd-gun-hero is-fallback">${ic(weaponIcon(selE.n))}</span>`}
+        ${selArt ? `<button type="button" class="wd-gun-hero pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(selArt[1])}" data-title="${esc(selE.name)}" aria-label="${esc((`${T('Preview')}: ${selE.name}`))}"><img src="art/weapons/${esc(selArt[1])}" width="${selArt[2]}" height="${selArt[3]}" alt="" decoding="async"></button>` : `<span class="wd-gun-hero is-fallback">${ic(weaponIcon(selE.n))}</span>`}
         <div class="wd-gun-banner-txt"><span class="nm" data-no-i18n>${esc(selE.name)}</span>${wtTag(selE.wt)}</div>${gn3Button(W.gun)}</div>` : '';
       picker = `<div class="wd-gun-picker"><div class="wd-gun-strip" role="group" aria-label="Select a gun">${gunCards}</div>${selBanner}${selE ? gn3Place(who, W.gun, selE.name) : ''}</div>`;
 
@@ -15638,7 +15640,7 @@
         const on = !!d.items[wdKey(who, e.id, '')] || ammoTab.has(e.id), lock = ammoTab.has(e.id);
         const w = weaponArt(e.n, e.t);
         const media = w
-          ? `<button type="button" class="wd-wcard-pic pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(e.name)}" aria-label="${esc(T(`Preview ${e.name}`))}"><img src="art/weapons/${esc(w[1])}" width="${w[2]}" height="${w[3]}" alt="" loading="lazy" decoding="async"></button>`
+          ? `<button type="button" class="wd-wcard-pic pic-btn" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(e.name)}" aria-label="${esc((`${T('Preview')}: ${e.name}`))}"><img src="art/weapons/${esc(w[1])}" width="${w[2]}" height="${w[3]}" alt="" loading="lazy" decoding="async"></button>`
           : `<span class="wd-wcard-pic is-fallback">${ic(wdItemIcon(e))}</span>`;
         return `<li class="wd-wcard${on ? ' on' : ''}${lock ? ' is-lock' : ''}">
           <div class="wd-wcard-media">${media}${w ? `<span class="wd-zoom-hint" aria-hidden="true">${ic('zoom')}</span>` : ''}</div>
@@ -15661,7 +15663,7 @@
         : anyArt
           ? `<span class="pic is-ic"><span class="wd-ic-badge is-${esc(e.cat)}">${ic(wdItemIcon(e))}</span></span>`
           : `<span class="wd-ic-badge is-${esc(e.cat)}" aria-hidden="true">${ic(wdItemIcon(e))}</span>`;
-      const zoom = w ? `<button type="button" class="pic-zoom wd-row-zoom" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(name)}" title="Preview" aria-label="${esc(T(`Preview ${name}`))}">${ic('zoom')}</button>` : '';
+      const zoom = w ? `<button type="button" class="pic-zoom wd-row-zoom" data-act="art-preview" data-kind="weapon" data-src="art/weapons/${esc(w[1])}" data-title="${esc(name)}" title="Preview" aria-label="${esc((`${T('Preview')}: ${name}`))}">${ic('zoom')}</button>` : '';
       const g3d = !w && (e.l === 4 || e.k === 'clothing' || e.k === 'piercing') ? gmLinkBtn(e.id, true) : '';
       const gNote = !w ? gmNote(e.id) : '';
       const inner = `<label><input type="checkbox" data-wd-item="${esc(e.id)}" data-wd-gun="${esc(gun || '')}" data-wd-kind="${esc(e.k)}" ${on ? 'checked' : ''} ${lock ? 'disabled' : ''}>
@@ -17676,7 +17678,7 @@
     const miniZones = miniA ? DOLL_ZONES.filter(([z]) => miniA.zoneStatus[z]?.on).map(([, lab]) => lab) : [];
     const mos = art ? '' : wd3Mosaic(c.key, kitList.map(k => k.id));
     const preview = art
-      ? `<div class="of-card-media"><button type="button" class="of-card-pic pic-btn" data-act="art-preview" data-kind="outfit" data-src="${esc(art.src)}" data-title="${esc(title || `Outfit ${o.number}`)}" aria-label="${esc(T(`Preview ${title || `Outfit ${o.number}`}`))}"><img src="${esc(art.src)}"${art.width ? ` width="${art.width}" height="${art.height}"` : ''} alt="" loading="lazy" decoding="async"></button><span class="wd-zoom-hint" aria-hidden="true">${ic('zoom')}</span></div>`
+      ? `<div class="of-card-media"><button type="button" class="of-card-pic pic-btn" data-act="art-preview" data-kind="outfit" data-src="${esc(art.src)}" data-title="${esc(title || `Outfit ${o.number}`)}" aria-label="${esc((`${T('Preview')}: ${title || `Outfit ${o.number}`}`))}"><img src="${esc(art.src)}"${art.width ? ` width="${art.width}" height="${art.height}"` : ''} alt="" loading="lazy" decoding="async"></button><span class="wd-zoom-hint" aria-hidden="true">${ic('zoom')}</span></div>`
       : mos ? `<div class="of-card-media is-pics"><button type="button" class="of-card-stage" data-act="of-preview" data-id="${esc(o.id)}" tabindex="-1" aria-hidden="true">${mos}
           <span class="of-card-zcount">${esc(kitList.length === 1 ? '1 garment' : `${nf.format(kitList.length)} garments`)}</span></button></div>`
       : `<div class="of-card-media is-doll is-${c.key}"><button type="button" class="of-card-stage" data-act="of-preview" data-id="${esc(o.id)}" tabindex="-1" aria-hidden="true">
@@ -17913,13 +17915,13 @@
     const btn = (who, text, cls) => { const k = ready ? n(who) : 0; return `<button type="button" class="btn${cls}" data-act="rf-go" data-who="${who}"${k ? '' : ' disabled'}>${ic('ammo')}<span>${esc(text)}</span>${k ? `<span class="rf-n" data-no-i18n>${nf.format(k)}</span>` : ''}</button>`; };
     // the count of the button, by kind: it has more than the ammo of the list further down
     const kinds = ['Ammo', 'Consumables', 'Armour'].map(k => [k, both.filter(x => (x.kind || 'Ammo') === k).length]).filter(([, c]) => c).map(([k, c]) => `${esc(T(k))} <b data-no-i18n>${nf.format(c)}</b>`).join(' + ');
-    const row = x => `<li><span class="rf-who">${esc(x.who ? whoName(x.who) : T('Both'))}</span><span data-no-i18n>${esc(x.label)}</span>${x.exp ? ` <small class="rf-x">${esc(T('Experimental'))}</small>` : ''}<b class="fig" data-no-i18n>${nf.format(x.from)} → ${nf.format(x.to)}</b></li>`;
+    const row = x => `<li><span class="rf-who">${esc(x.who ? whoName(x.who) : T('Both'))}</span><span data-no-i18n>${esc(T(x.label))}</span>${x.exp ? ` <small class="rf-x">${esc(T('Experimental'))}</small>` : ''}<b class="fig" data-no-i18n>${nf.format(x.from)} → ${nf.format(x.to)}</b></li>`;
     return `<section class="rf" data-refill aria-labelledby="rf-h"><div class="rf-top"><div><h4 id="rf-h">${esc(T('Refill everything'))} ${riskTag('experimental')}</h4>
         <p class="note">${esc(T('Ammo, consumables, the parachute and armour, each up to the most the game lets a character carry.'))}</p></div>
         <div class="rf-acts">${btn('both', T('Refill both'), ' primary')}${btn('lucia', 'Lucia', ' small')}${btn('jason', 'Jason', ' small')}${rfLast(file) ? `<button type="button" class="btn small quiet" data-act="rf-undo">${ic('undo')}<span>${esc(T('Undo'))}</span></button>` : ''}</div></div>
       ${!ready ? `<p class="loading" role="status">${esc(T('Checking what is missing…'))}</p>` : D.failed ? `<p class="note">${esc(T('The ammo of this save couldn’t be read.'))}</p>` : !both.length ? `<p class="rf-full">${ic('check')}<span>${esc(T(rfLast(file) ? 'Everything is picked. Save your edits to write it.' : 'Nothing is missing: both are full.'))}</span></p>`
         : `<details class="rf-list" data-keep="rf-list" ${S.keep['rf-list'] ?? S.tab === 'wardrobe' ? 'open' : ''}><summary>${ic('chevron-down')}<span>${esc(T('What is missing'))}: ${kinds}</span></summary><ul>${both.map(row).join('')}</ul></details>`}
-      ${ready && (exps.length || rfExp()) ? `<label class="check rf-exp"><input type="checkbox" data-rf-exp ${rfExp() ? 'checked' : ''}><span>${esc(tkFill('Also fill the experimental ones ({0})', nf.format(exps.length)))}${exps.length ? `: <span data-no-i18n>${esc([...new Set(exps.map(x => x.label))].join(', '))}</span>` : ''}<small>${esc(T('They are written the way the game writes them, but no player has confirmed them on a console yet.'))}</small></span></label>` : ''}
+      ${ready && (exps.length || rfExp()) ? `<label class="check rf-exp"><input type="checkbox" data-rf-exp ${rfExp() ? 'checked' : ''}><span>${esc(tkFill('Also fill the experimental ones ({0})', nf.format(exps.length)))}${exps.length ? `: <span data-no-i18n>${esc([...new Set(exps.map(x => T(x.label)))].join(', '))}</span>` : ''}<small>${esc(T('They are written the way the game writes them, but no player has confirmed them on a console yet.'))}</small></span></label>` : ''}
       <p class="note rf-out">${esc(T('Left out: minigun ammo, which has a button of its own.'))}</p></section>`;
   }
   const rfDraw = () => { const el = $('[data-refill]'), s = slotOf(S.slot); if (el && s) el.outerHTML = refillCard(s); };
@@ -19383,12 +19385,12 @@
     const key = photo ? '' : gaCarKey(m, so, v), title = one?.name || m?.label || m?.name || m?.model || '', sub = m?.class ? gaClass(m.class) : '';
     if (key) {
       const big = esc(`${S.models3d.manifest.carpics.dir}${key}-640.webp`);
-      return `<button type="button" class="${cls} pic-btn is-render" data-act="art-preview" data-kind="vehicle" data-src="${big}" data-title="${esc(title)}" data-sub="${esc(sub)}" aria-label="${esc(T(`Preview ${title}`))}">${gaCarImg(key, cls)}</button>`;
+      return `<button type="button" class="${cls} pic-btn is-render" data-act="art-preview" data-kind="vehicle" data-src="${big}" data-title="${esc(title)}" data-sub="${esc(sub)}" aria-label="${esc((`${T('Preview')}: ${title}`))}">${gaCarImg(key, cls)}</button>`;
     }
     const x = photo ? [one?.name || m?.label || '', ''] : gaArt(m);
     if (!x) return `<span class="${cls} is-fallback">${ic(gaIcon(m))}</span>`;
     const src = photo || `art/vehicles/${esc(x[1])}`, size = photo ? ' width="720" height="405"' : ` width="${x[2]}" height="${x[3]}"`;
-    return `<button type="button" class="${cls} pic-btn" data-act="art-preview" data-kind="vehicle" data-src="${src}" data-title="${esc(title || x[0])}" data-sub="${esc(sub)}" aria-label="${esc(T(`Preview ${title || x[0]}`))}"><img src="${src}" alt=""${size} loading="lazy" decoding="async"></button>`;
+    return `<button type="button" class="${cls} pic-btn" data-act="art-preview" data-kind="vehicle" data-src="${src}" data-title="${esc(title || x[0])}" data-sub="${esc(sub)}" aria-label="${esc((`${T('Preview')}: ${title || x[0]}`))}"><img src="${src}" alt=""${size} loading="lazy" decoding="async"></button>`;
   };
   // a car's way into the Mod shop (the Garage's 3D editor): a parked car by its record ('v:<key>'), any model to try
   // 1.71.0: in words, what it is for: a wrench alone (and "Car Editor Studio") told a first-time player nothing. A car not
@@ -25459,7 +25461,7 @@
     if (file && S.garage[file]?.standouts) for (const so of gaVersions(file, model)) { const n = gaVerConfig(model, so); if (n != null && !out[n]) out[n] = so; }
     return out;
   }
-  const gaBigPic = (pic, title, sub) => `<button type="button" class="gsh-shot" data-act="art-preview" data-kind="vehicle" data-src="${esc(pic.big)}" data-title="${esc(title)}" data-sub="${esc(sub)}" aria-label="${esc(T(`Preview ${title}`))}"><img src="${esc(pic.big)}" alt="" loading="lazy" decoding="async"></button>`;
+  const gaBigPic = (pic, title, sub) => `<button type="button" class="gsh-shot" data-act="art-preview" data-kind="vehicle" data-src="${esc(pic.big)}" data-title="${esc(title)}" data-sub="${esc(sub)}" aria-label="${esc((`${T('Preview')}: ${title}`))}"><img src="${esc(pic.big)}" alt="" loading="lazy" decoding="async"></button>`;
   // a photo for a version: picked, pasted (a picture copied from a web page) or dropped on its card; or looked for on the web
   const gaPhotoBtns = (id, pic, name) => `<label class="btn small quiet gsh-file">${ic('image')}<span>${esc(T('Use my photo'))}</span><input type="file" accept="image/png,image/jpeg,image/webp" data-gsh-photo="${esc(id)}"></label><button type="button" class="btn small quiet" data-act="ga-sheet-paste" data-id="${esc(id)}">${ic('copy')}${esc(T('Paste a picture'))}</button>${pic?.how === 'own' ? `<button type="button" class="btn small quiet" data-act="ga-sheet-nophoto" data-id="${esc(id)}">${esc(T('Remove my photo'))}</button>` : ''}${!pic || pic.how === 'render' ? `<a class="btn small quiet" href="https://www.google.com/search?udm=2&amp;q=${encodeURIComponent('GTA VI ' + name)}" target="_blank" rel="noopener noreferrer">${ic('search')}${esc(T('Find photos on the web'))}</a>` : ''}`;
   // ---- QUICK SET-UP: the buttons beside the sheet's picture. One press puts a ready-made choice on the vehicle, another
@@ -34627,7 +34629,7 @@
       : `<button class="btn" data-act="cheats-add" ${has ? 'disabled' : ''}>${has ? 'All unlocked' : `Unlock all ${n} cheats`}</button>`;
     const flag = C.storyFlag?.set ? '' : `<div class="cheat-opt"><label class="toggle small"><input type="checkbox" role="switch" id="cheat-flag" aria-describedby="cheat-flag-help" ${p?.story_flag ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Let me use them before the story ends</label>
         <p class="help" id="cheat-flag-help">This also turns on a flag the game uses after the ending, so some menus meant for after the story may show early.</p></div>`;
-    const card = c => `<li class="cheat"><div class="cheat-top"><span class="nm" data-no-i18n>${esc(c.name)}</span>${c.unlocked ? '<span class="done-mark">Unlocked</span>' : all ? '<span class="will">Will be unlocked</span>' : ''}</div>
+    const card = c => `<li class="cheat"><div class="cheat-top"><span class="nm" data-no-i18n>${esc(T(c.name))}</span>${c.unlocked ? '<span class="done-mark">Unlocked</span>' : all ? '<span class="will">Will be unlocked</span>' : ''}</div>
       ${c.effect ? `<p class="fx">${esc(c.effect)}</p>` : ''}${dpad(c.buttons)}${c.condition ? `<p class="cond"><b>To unlock:</b> ${esc(c.condition)}</p>` : ''}</li>`;
     return `<div class="group cheats-part"><div class="section-head"><h3>Cheat unlocks</h3>${riskTag('tested')}
         <p>Unlocks the story cheats as if you had met each one’s condition in the game. EizoVoid tested the same edit on a PS5. ${nf.format(C.unlocked)} of ${nf.format(n)} are unlocked in this save.</p></div>
@@ -34674,7 +34676,7 @@
     const places = (C.discovery?.categories || []).filter(x => x.kind === 'place');
     const placeDone = places.filter(x => x.state === 'complete').length;
     const disc = !C.discovery ? '' : `<div class="group"><div class="section-head"><h3>Map discoveries</h3>${riskTag('tested')}<p>Shops and places on the map, by kind: ${nf.format(placeDone)} of ${nf.format(places.length)} kinds fully discovered. Completing a kind marks all its locations discovered, the way the game records a finished kind. Stunt and gang locations aren’t touched here.</p></div>
-      <div class="fields"><div class="field"><div class="name">Every shop and place<span class="help">${places.some(x => x.state !== 'complete') ? `<span data-no-i18n>${places.filter(x => x.state !== 'complete').map(x => `${esc(x.label)} ${x.found}/${x.locations}`).join(', ')}</span>` : 'All done.'}</span></div>
+      <div class="fields"><div class="field"><div class="name">Every shop and place<span class="help">${places.some(x => x.state !== 'complete') ? `<span data-no-i18n>${places.filter(x => x.state !== 'complete').map(x => `${esc(T(x.label))} ${x.found}/${x.locations}`).join(', ')}</span>` : 'All done.'}</span></div>
         <div class="inputs">${d.discovery ? pending('discovery', 'Will be discovered.') : `<button class="btn small" data-act="comp-add" data-feature="discovery" data-value="all" ${placeDone >= places.length ? 'disabled' : ''}>${placeDone >= places.length ? 'All discovered' : 'Discover all'}</button>`}</div></div></div></div>`;
     // challenges by category
     const cats = C.challenges?.categories || [];
@@ -34714,7 +34716,7 @@
     if (!all.length) return '';
     const field = ([kind, title, help]) => {
       const sets = all.filter(x => x.kind === kind), open = sets.filter(x => x.available && !x.done && !picked.has(x.id));
-      const one = x => `<div class="field" id="scan-${esc(x.id)}"><div class="name"><span data-no-i18n>${esc(x.label)}</span>
+      const one = x => `<div class="field" id="scan-${esc(x.id)}"><div class="name"><span data-no-i18n>${esc(T(x.label))}</span>
         <span class="help">${nf.format(x.scanned)} of ${nf.format(x.of)} scanned${x.items ? `, ${nf.format(x.unlocked)} of ${nf.format(x.items)} unlocked in the shops` : ''}.</span>${x.available ? '' : '<span class="help">This part of the save can’t be read yet.</span>'}</div>
         <div class="inputs">${picked.has(x.id) && !x.done ? `<span class="note">Will be marked as scanned. Save edits to apply it.</span> <button class="btn small" data-act="ss-undo" data-value="${esc(x.id)}">Undo</button>`
           : `<button class="btn small" data-act="ss-pick" data-value="${esc(x.id)}" ${x.available && !x.done ? '' : 'disabled'}>${x.done ? 'Done' : x.items && x.scanned >= x.of ? 'Unlock in the shops' : 'Mark as scanned'}</button>`}</div></div>`;
@@ -35193,7 +35195,7 @@
       const x = ART.vehicles[c.model];
       if (x && !seen.has(c.model)) { seen.add(c.model); list.push(x); }
     }
-    return list.length ? `<div class="vlist" role="region" tabindex="0" aria-label="Vehicle compendium"><ul class="vehicles">${list.map(x => `<li><button type="button" class="pic-btn" data-act="art-preview" data-kind="vehicle" data-src="art/vehicles/${esc(x[1])}" data-title="${esc(x[0])}" aria-label="${esc(T(`Preview ${x[0]}`))}"><img src="art/vehicles/${esc(x[1])}" width="${x[2]}" height="${x[3]}" alt="" loading="lazy" decoding="async"></button><span data-no-i18n>${esc(x[0])}</span></li>`).join('')}</ul></div>` : '';
+    return list.length ? `<div class="vlist" role="region" tabindex="0" aria-label="Vehicle compendium"><ul class="vehicles">${list.map(x => `<li><button type="button" class="pic-btn" data-act="art-preview" data-kind="vehicle" data-src="art/vehicles/${esc(x[1])}" data-title="${esc(x[0])}" aria-label="${esc((`${T('Preview')}: ${x[0]}`))}"><img src="art/vehicles/${esc(x[1])}" width="${x[2]}" height="${x[3]}" alt="" loading="lazy" decoding="async"></button><span data-no-i18n>${esc(x[0])}</span></li>`).join('')}</ul></div>` : '';
   }
 
   // robberies and fencing: lines of the checklist, each marked as the game records it
@@ -35250,7 +35252,7 @@
     const cats = {...F.cats, ...(D ? {doubloons: [D.found, D.entries]} : {})};
     const rows = LEFT_CATS.filter(([id]) => cats[id]?.[1]).map(([id, name]) => {
       const [n, of] = cats[id];
-      return `<tr><td data-no-i18n>${esc(name)}</td><td data-no-i18n>${nf.format(n)} / ${nf.format(of)}</td>
+      return `<tr><td>${esc(name)}</td><td data-no-i18n>${nf.format(n)} / ${nf.format(of)}</td>
         <td>${n < of ? `<button type="button" class="btn small" data-act="map-left" data-cat="${id}" aria-label="${esc(`${T('Show what’s left')}: ${name}`)}">${ic('pin')}<span>Show what’s left</span></button>` : '<span>Done</span>'}</td></tr>`;
     });
     return `<div class="group" id="left-on-map"><div class="section-head"><h3>Things to find on the map</h3><p>Your save knows which ones you have. The button opens the map with only the ones still left.</p></div>
@@ -35293,7 +35295,7 @@
       ${left.length ? `<p class="note">The game’s own map shows a hideout only once you’ve found it or got a tip about it. Here you can see where all of them are.</p>
       <p><button type="button" class="btn" data-act="map-left" data-cat="operations">${ic('pin')}<span>Show what’s left</span></button></p>` : ''}
       <table class="raw"><thead><tr><th>Operation</th><th>Gang</th><th>State</th><th><span class="vh">Show on the map</span></th></tr></thead><tbody>${left.map(x => `
-        <tr><td class="key" data-no-i18n>${esc(x.label || x.owner || x.id)}${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</td><td data-no-i18n>${esc(byGang[x.gang] || x.gang || '')}</td><td>${esc(x.state || '')}</td>
+        <tr><td class="key" data-no-i18n>${esc(x.label || x.owner || x.id)}${x.hint ? `<small>${esc(T(x.hint))}</small>` : ''}</td><td data-no-i18n>${esc(byGang[x.gang] || x.gang || '')}</td><td>${esc(x.state || '')}</td>
           <td>${x.place ? `<button type="button" class="btn small" data-act="map-place" data-place="${esc(x.place)}">${ic('pin')}<span>Show on the map</span></button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     return tasks + gangs;
   }
@@ -36784,7 +36786,7 @@
     else if (settable) act = `<button class="btn small pick" data-act="trophy-set" data-id="${esc(t.id)}">Set done</button>${t.tested === false ? '<small class="untested">Not tested on a PS5 yet</small>' : ''}`;
     const prog = settable && !done ? trophyProg(t.detail) : '';
     return `<li class="cp3-line cp3-trophy${picked ? ' is-picked' : ''}${done ? ' is-done' : ''}">
-        <div class="cp3-line-main"><span class="cp3-line-name"><span data-no-i18n>${esc(t.name)}</span> ${gradeBadge(t.grade)}</span><small class="cp3-req" data-no-i18n>${esc(t.req)}</small>${settable
+        <div class="cp3-line-main"><span class="cp3-line-name"><span data-no-i18n>${esc(t.name)}</span> ${gradeBadge(t.grade)}</span><small class="cp3-req">${esc(t.req)}</small>${settable
           ? `<span class="mini" aria-hidden="true"><span style="width:${pctNow}%"></span>${pctAfter > pctNow ? `<span class="add" style="inset-inline-start:${pctNow}%;width:${pctAfter - pctNow}%"></span>` : ''}</span>` : ''}
           ${prog ? `<span class="cp3-line-meta"><span class="num">${prog}</span>${picked ? '<small class="after">Done after your picks</small>' : ''}</span>` : ''}</div>
         ${settable ? `<div class="cp3-line-act">${act}</div>` : ''}${prob}</li>`;
@@ -40663,6 +40665,16 @@
 
   // Review: the draft's changes, a line each ({label, value, newValue} or {label, plain}). What was saved already isn't
   // listed again, and a change taken back is (1.71.0)
+  // a label in the page's language, whole or in the parts it is made of: "Revolver ammo, Lucia", "Cash (Jason)", "Scans: Peewees"
+  function sayLabel(l) {
+    const s = String(l ?? ''), whole = T(s);
+    if (whole !== s) return whole;
+    let m;
+    if (m = /^(.+), (Lucia|Jason)$/.exec(s)) return `${sayLabel(m[1])}, ${m[2]}`;
+    if (m = /^(.+) \(([^()]+)\)$/.exec(s)) return `${sayLabel(m[1])} (${T(m[2])})`;
+    if (m = /^([^:]+): (.+)$/.exec(s)) return `${T(m[1])}: ${T(m[2])}`;
+    return s;
+  }
   function reviewLines(s) {
     const all = draftLines(s);
     if (!dirty(s) || !s.applied) return all;
@@ -40944,7 +40956,7 @@
       : `<div class="sum">${title}${slotLine(s)}<small>${n === 1 ? '1 change.' : `${n} changes.`} ${xboxUI() ? 'Not in your game yet. Send them back to Xbox, or edit another save first.' : 'Not in your game yet. Send them to the PS5, or edit another save first.'}</small></div>
          <div class="row"><button class="btn quiet" data-act="review" aria-expanded="${S.reviewOpen}">${S.reviewOpen ? 'Hide list' : 'Review'}</button>${undoSavedBtn(s)}${copyButton(st)}${saveAllButton(st, busy)}
            <button class="btn primary" data-act="go" data-view="send">${ic('send', 1)}Go to send back</button></div>`;
-    const review = S.reviewOpen ? `<ul class="review">${reviewLines(s).map(c => `<li><span>${esc(c.label || 'Change')}</span><span>${c.plain != null ? esc(c.plain) : c.value === '' || c.value == null ? esc(fmtChange(c.newValue)) : `${esc(fmtChange(c.value))} to ${esc(fmtChange(c.newValue))}`}</span></li>`).join('')}</ul>` : '';
+    const review = S.reviewOpen ? `<ul class="review">${reviewLines(s).map(c => `<li><span>${esc(sayLabel(c.label || 'Change'))}</span><span>${c.plain != null ? esc(sayLabel(c.plain)) : c.value === '' || c.value == null ? esc(sayLabel(fmtChange(c.newValue))) : esc(tkFill('{0} to {1}', sayLabel(fmtChange(c.value)), sayLabel(fmtChange(c.newValue))))}</span></li>`).join('')}</ul>` : '';
     const job = st.job || {};
     const gate = S.localError;     // a refusal before any job ran (the Outfit editor's check, the request, something unexpected)
     const skip = !gate && !S.saving && job.kind === 'patch' && jobFor(job, s) && job.status === 'done' ? autoSkipCard(job, s) : '';
@@ -43774,7 +43786,7 @@
       const all = document.createElement('button');
       all.type = 'button';
       all.className = more.className + ' sg-show-all';
-      all.textContent = 'Show all';
+      all.textContent = T('Show all');
       all.addEventListener('click', e => { e.stopPropagation(); showAll(more.isConnected ? more : document.querySelector(moreSelector(more)), all); });
       more.after(all);
     }
