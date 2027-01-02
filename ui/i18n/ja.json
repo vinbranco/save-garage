@@ -15629,5 +15629,16 @@
 "It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "アクセル全開で発進したときに短く出ます。止まったまま空ぶかししても出ません。",
 "Tested on a PC": "PCでテスト済み",
 "Ready maps, builds and races were tested in the game on a PC.": "用意されたマップ、建築、レースはPC版のゲーム内でテスト済みです。",
-"On a PS5 or an Xbox, keep a backup and start with a small build.": "PS5やXboxでは、バックアップを残して小さな建築から始めてください。"
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "PS5やXboxでは、バックアップを残して小さな建築から始めてください。",
+"Clean record": "きれいな記録",
+"One press sets those numbers to zero for Lucia, Jason and both together. Press it again to take it back. Nothing is written until you save the edits.": "1回押すと、Lucia、Jason、2人合計の数値が0になります。もう一度押すと元に戻ります。変更を保存するまで何も書き込まれません。",
+"Exemplary record: all of it": "模範的な記録：すべて一括",
+"Perfect accuracy": "完璧な命中率",
+"Everything to zero": "すべて0にする",
+"All deaths": "すべての死亡",
+"Failures": "失敗",
+"Everyone incapacitated": "すべての無力化",
+"Crimes and wanted levels": "犯罪と手配度",
+"Crashes and damage taken": "衝突と受けたダメージ",
+"Perfect accuracy sets the hits to the rounds fired, in total and for each weapon, the misses to zero and the headshots to at least the weapon kills. The game works accuracy out from hits and rounds, so the next miss lowers it again.": "完璧な命中率は、合計と武器ごとの命中数を発射数と同じにし、外した数を0、ヘッドショットを武器による殺害数以上にします。ゲームは命中数と発射数から計算するため、次に外すとまた下がります。"
 }

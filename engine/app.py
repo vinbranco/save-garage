@@ -4981,12 +4981,24 @@ def slot_storyblock(slot):
     return cached(('storyBlock', slot['file']), build)
 
 
+def slot_recordfill(slot):
+    """The quick buttons of the Stats tab that clean a record (recordfill.py); None when they can't be worked out."""
+    import recordfill
+
+    def build():
+        try:
+            return recordfill.plans(savedit.section(slot_bytes(slot), money.SEC_STAT))
+        except (money.SaveError, ValueError, KeyError, IndexError, TypeError):
+            return None
+    return cached(('recordfill', slot['file']), build)
+
+
 def slot_detail(slot):
     guns, err = slot_guns(slot)
     cons, cerr = slot_consumables(slot)
     mammo, merr = slot_missing_ammo(slot)
     errors = {k: v for k, v in (('guns', err), ('consumables', cerr), ('missingAmmo', merr)) if v}
-    return {'file': slot['file'], 'storyBlock': slot_storyblock(slot), 'featured': slot_featured(slot), 'ammo': slot.get('ammo') or [], 'weapons': slot_weapons(slot),
+    return {'file': slot['file'], 'storyBlock': slot_storyblock(slot), 'featured': slot_featured(slot), 'recordFill': slot_recordfill(slot), 'ammo': slot.get('ammo') or [], 'weapons': slot_weapons(slot),
             'guns': guns, 'consumables': cons, 'missingAmmo': mammo, 'errors': errors, 'applied': slot.get('applied'), 'modified': slot['modified']}
 
 

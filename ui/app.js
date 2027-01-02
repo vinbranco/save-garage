@@ -33042,7 +33042,7 @@
       <div class="pp3-tools"><span class="search">${ic('search')}<input type="search" data-pp3-q placeholder="Search stats, for example kills or time" aria-label="Search stats" value="${esc(q)}" autocomplete="off"></span>
         <span class="pp3-edits"><span>Edits waiting</span> <span class="tag" data-count="stats"></span></span></div>
       <p class="note pp3-strong"><span>Want stronger characters? That isn’t here.</span> <button type="button" class="link" data-act="stats-strong">Go to Lucia and Jason</button></p>
-      ${boostBar(s.file)}${cats}<p class="empty" data-pp3-none ${none ? '' : 'hidden'}>No stats match this search.</p></div>`;
+      ${recordBar(s.file)}${boostBar(s.file)}${cats}<p class="empty" data-pp3-none ${none ? '' : 'hidden'}>No stats match this search.</p></div>`;
   }
 
   // Deaths and Times busted back to zero in one click: Lucia's, Jason's and the total
@@ -33053,6 +33053,35 @@
     const d = draftOf(file).stats, rows = zeroRows(file, f.id), k = x => `${x.e.group}:${x.e.row}`;
     const left = rows.some(x => (d[k(x)]?.newValue ?? x.e.value) !== 0), done = rows.some(x => d[k(x)]?.newValue === 0);
     return `<span class="zero-acts"><button type="button" class="btn small" data-act="stat-zero" data-id="${f.id}" ${left ? '' : 'disabled'}>${ic('restore')}${left ? 'Set to zero' : 'Already zero'}</button>${done ? `<button type="button" class="btn small quiet" data-act="stat-zero-undo" data-id="${f.id}">Undo</button>` : ''}</span>`;
+  }
+
+  // CLEAN RECORD: one click each to clean a part of the record, and hits equal to the rounds fired (engine/recordfill.py
+  // names the rows). Every pick is an ordinary stat edit; a button pressed again takes its own picks back
+  const REC_BTN = [['deaths', 'All deaths'], ['civilians', 'Civilians killed'], ['cops', 'Cops killed'], ['noose', 'NOOSE agents killed'], ['military', 'Military killed'],
+    ['animals', 'Animals killed'], ['runover', 'Hit and run kills'], ['busted', 'Times busted'], ['failures', 'Failures'], ['down', 'Everyone incapacitated'],
+    ['crimes', 'Crimes and wanted levels'], ['damage', 'Crashes and damage taken']];
+  const recPlan = (file, id) => { const P = S.detail[file]?.recordFill?.plans || {}; return id === 'record' ? [...(P.clean || []), ...(P.accuracy || [])] : P[id] || []; };
+  const recIs = (d, x) => d[`${x[0]}:${x[1]}`]?.newValue === x[6];
+  const recDraft = (x, newValue) => ({group: x[0], row: x[1], base: x[2], qual: x[3], owner: x[4], value: x[5], newValue, label: x[7]});
+  function recordPress(file, id) {
+    const d = draftOf(file).stats, rows = recPlan(file, id), off = rows.every(x => recIs(d, x));
+    for (const x of rows) if (off) delete d[`${x[0]}:${x[1]}`]; else d[`${x[0]}:${x[1]}`] = recDraft(x, x[6]);
+    // law enforcement is the police, NOOSE and the military together: down by what those three lose
+    for (const [x, parts] of S.detail[file]?.recordFill?.law || []) {
+      const lost = parts.reduce((n, k) => n + (d[k] ? Number(d[k].value) - Number(d[k].newValue) : 0), 0), key = `${x[0]}:${x[1]}`;
+      if (lost > 0) d[key] = recDraft(x, Math.max(0, x[5] - lost)); else delete d[key];
+    }
+  }
+  function recordBar(file) {
+    if (!S.detail[file]?.recordFill) return '';
+    const d = draftOf(file).stats;
+    const btn = (id, name, main) => { const rows = recPlan(file, id), on = rows.length > 0 && rows.every(x => recIs(d, x));
+      return `<button type="button" class="btn small${main ? ' primary' : ''}${on ? ' is-on' : ''}" data-act="rec-fill" data-id="${id}" aria-pressed="${on}" ${rows.length ? '' : 'disabled'}>${on ? ic('check') : ''}<span>${esc(name)}</span></button>`; };
+    return `<section class="group rec-fill" aria-labelledby="rec-h"><div class="section-head"><h3 id="rec-h">Clean record</h3>${riskTag('experimental')}
+        <p>One press sets those numbers to zero for Lucia, Jason and both together. Press it again to take it back. Nothing is written until you save the edits.</p></div>
+      <div class="row">${btn('record', 'Exemplary record: all of it', true)}${btn('accuracy', 'Perfect accuracy')}${btn('clean', 'Everything to zero')}</div>
+      <div class="row">${REC_BTN.map(([id, name]) => btn(id, name)).join('')}</div>
+      <p class="note">Perfect accuracy sets the hits to the rounds fired, in total and for each weapon, the misses to zero and the headshots to at least the weapon kills. The game works accuracy out from hits and rounds, so the next miss lowers it again.</p></section>`;
   }
 
   // Max all: every stat below that has a limit goes up to it (the game’s own total where it has one). It never lowers a
@@ -41980,6 +42009,12 @@
         } else delete d[feat];
       }
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      return;
+    }
+    if (a === 'rec-fill') {
+      recordPress(S.slot, b.dataset.id);
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $(`[data-act="rec-fill"][data-id="${b.dataset.id}"]`)?.focus({preventScroll: true});
       return;
     }
     if (a === 'stat-zero' || a === 'stat-zero-undo') {

@@ -15629,5 +15629,16 @@
 "It comes in short clouds when you pull away at full throttle, not while you rev standing still.": "全油門起步時會冒出短短幾團，原地轟油門則不會。",
 "Tested on a PC": "已在PC上測試",
 "Ready maps, builds and races were tested in the game on a PC.": "現成地圖、建造和比賽都已在PC版遊戲中測試過。",
-"On a PS5 or an Xbox, keep a backup and start with a small build.": "在PS5或Xbox上，請保留備份，並從小型建造開始。"
+"On a PS5 or an Xbox, keep a backup and start with a small build.": "在PS5或Xbox上，請保留備份，並從小型建造開始。",
+"Clean record": "清白紀錄",
+"One press sets those numbers to zero for Lucia, Jason and both together. Press it again to take it back. Nothing is written until you save the edits.": "按一下，Lucia、Jason 以及兩人合計的這些數字都會歸零。再按一次可復原。儲存變更前不會寫入任何內容。",
+"Exemplary record: all of it": "模範紀錄：一次全部",
+"Perfect accuracy": "完美命中率",
+"Everything to zero": "全部歸零",
+"All deaths": "所有死亡",
+"Failures": "失敗",
+"Everyone incapacitated": "所有被制伏者",
+"Crimes and wanted levels": "犯罪與通緝等級",
+"Crashes and damage taken": "碰撞與承受傷害",
+"Perfect accuracy sets the hits to the rounds fired, in total and for each weapon, the misses to zero and the headshots to at least the weapon kills. The game works accuracy out from hits and rounds, so the next miss lowers it again.": "完美命中率會讓總計和每件武器的命中數等於射擊數，未命中歸零，爆頭數至少等於武器擊殺數。遊戲按命中數和射擊數計算命中率，所以下次打偏會再次降低。"
 }
