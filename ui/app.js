@@ -6556,7 +6556,7 @@
   const gbCount = c => Object.values(gbEdit(c)).reduce((n, v) => n + Object.keys(v).length, 0);
   const toKey = c => toCount(c) ? '/to:' + [...(c.clear || [])].sort().join(',') + (toSets(c) ? stable(c.set) : '') : '';   // a car trunk's outfits out (1.70.0)
   const odKey = c => odCount(c) ? '/od:' + [...c.characters].sort().join(',') : '';   // the drawing data its outfits miss (1.70.0)
-  const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue, c.tier, c.repair]).sort())) + worldKey(e?.world)
+  const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue, c.tier, c.repair, c.deposits]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + toKey(e?.trunkOutfits) + (gbCount(e?.gymBeach) ? '/gb:' + stable(gbEdit(e.gymBeach)) : '') + odKey(e?.outfitDraw) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage) + (e?.restoreSafehouse ? '|house' + [...(e.restoreSafehouse.homes || [])].sort().join() : '')
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + (e?.foundWear ? '|fw' + stable(fwEdit(e.foundWear)) : '') + (gcCount(e?.garmentColour) ? '|gc' + stable(gcEdit(e.garmentColour)) : '') + (fsEdit(e?.fursuit) ? '|fs' + stable(fsEdit(e.fursuit)) : '') + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + Object.keys(ndHow(e.npcDress)).join() + stable(ndEdit(e.npcDress)) : '') + (nwCount(e?.npcWear) ? '|nw' + stable(nwEdit(e.npcWear)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',') + (e?.buckMeEarly ? '|bm' + e.buckMeEarly.tier : '');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
@@ -6744,7 +6744,7 @@
     const {kind, key, label, value, display, unit, type, step, max, attrs = '', wide, narrow, money, extra = ''} = o;
     const bucket = kind === 'stat' ? 'stats' : kind, dr = draftOf(S.slot)[bucket][key], sv = savedEdit(slotOf(S.slot), bucket, key);
     const now = sv ? sv.newValue : value;                          // what the save holds: an edit saved before is no change any more (1.71.0)
-    const wasText = ['money', 'count'].includes(unit) && Number.isInteger(now) ? nf.format(now) : sv ? toDisplay(now, unit) : display;
+    const wasText = unit === 'count' && Number.isInteger(now) ? nf.format(now) : sv ? toDisplay(now, unit) : display;
     const shown = dr ? toDisplay(dr.newValue, unit) : display;
     const changed = dr ? !sv || stable(dr) !== stable(sv) : !!sv;
     if (type === 'bool') {
@@ -6755,13 +6755,14 @@
     }
     const id = 'f' + Math.random().toString(36).slice(2, 9);
     return `<div class="cell ${wide ? 'wide' : ''} ${narrow ? 'narrow' : ''} ${money ? 'money' : ''} ${changed ? 'changed' : ''}"><label for="${id}">${esc(label)}</label>
-      <span class="with-unit"><input id="${id}" type="number" min="${o.min ?? 0}" ${max != null ? `max="${max}"` : ''} step="${step || 1}" value="${esc(shown)}"
+      <span class="with-unit"><input id="${id}" ${unit === 'money' ? 'class="money-in" type="text" inputmode="numeric" autocomplete="off"' : 'type="number"'} min="${o.min ?? 0}" ${max != null ? `max="${max}"` : ''} step="${step || 1}" value="${esc(shown)}"
         data-edit="${kind}" data-key="${esc(key)}" data-unit="${unit}" data-type="${type}" data-init="${esc(display)}" data-was="${esc(wasText)}" data-orig="${esc(JSON.stringify(value))}"${sv ? ` data-now="${esc(JSON.stringify(now))}"` : ''} ${attrs}>
         ${extra}</span>
       <span class="was">${changed ? 'was ' + esc(wasText) : ''}</span></div>`;
   }
 
   function toDisplay(raw, unit) {
+    if (unit === 'money') return moneySay(raw);
     if (unit === 'ms') return (raw / 3600000).toFixed(2);
     if (unit === 'distance') return (raw / 1000).toFixed(2);
     if (unit === 'percent') return Number(raw).toFixed(2);
@@ -6770,6 +6771,7 @@
   }
 
   function fromDisplay(str, unit, type) {
+    if (unit === 'money') { const n = String(str).replace(/\D/g, ''); return n ? Number(n) : null; }
     const v = Number(str);
     if (str === '' || !Number.isFinite(v)) return null;
     if (unit === 'ms') return Math.round(v * 3600000);
@@ -6779,6 +6781,57 @@
   }
 
   // ---- money
+  // dollars as the page writes them, and a money box as you type: $ and thousands, no cents (the game has none)
+  const moneySay = v => (v < 0 ? '-$' : '$') + nf.format(Math.abs(Math.round(Number(v))));
+  function moneyText(el) {
+    if (el.type !== 'text' || el.dataset.unit !== 'money') return;
+    const was = el.value, live = document.activeElement === el, digits = t => t.replace(/\D/g, '');
+    let left = live ? digits(was.slice(0, el.selectionStart)).length : 0;
+    const n = digits(was).replace(/^0+(?=\d)/, '').slice(0, 12), to = n ? moneySay(n) : '';
+    if (was === to) return;
+    left = Math.max(0, left - (digits(was).length - n.length));
+    el.value = to;
+    if (!live) return;
+    let at = to ? 1 : 0;
+    while (left > 0 && at < to.length) if (/\d/.test(to[at++])) left--;
+    el.setSelectionRange(at, at);
+  }
+  // the new BuckMe deposits being put together, {total, each} per save
+  const DEP_SPLIT = [5000, 10000, 25000, 50000, 100000];
+  const depOf = file => (S.dep ??= {})[file] ??= {total: 0, each: 10000};
+  const depN = l => Math.ceil(l.total / l.each);
+  const depRoom = (x, lots) => Math.max(0, x.maxEntries - x.entries - lots.reduce((n, l) => n + depN(l), 0));
+  function depText(l) {
+    const n = Math.floor(l.total / l.each), rest = l.total % l.each;
+    if (!n || (n === 1 && !rest)) return `1 deposit of ${moneySay(l.total)}`;
+    return rest ? (n === 1 ? `1 deposit of ${moneySay(l.each)} and 1 of ${moneySay(rest)}` : `${nf.format(n)} deposits of ${moneySay(l.each)} and 1 of ${moneySay(rest)}`) : `${nf.format(n)} deposits of ${moneySay(l.each)}`;
+  }
+  // what the picked amounts come to: {ok, say}; ok only when BuckMe's queue has room for them
+  function depPlan(x, lots, f) {
+    if (!f.total || !f.each) return {ok: false, say: 'Type a total to see how it is split.'};
+    if (f.each > x.chunkSize) return {ok: false, bad: true, say: `One deposit can be up to ${moneySay(x.chunkSize)}. Pick a smaller split.`};
+    const room = depRoom(x, lots), left = Math.max(0, x.max - x.value - lots.reduce((n, l) => n + l.total, 0));
+    if (depN(f) > room) return {ok: false, bad: true, say: `That needs ${nf.format(depN(f))} deposits, and ${nf.format(room)} places are free. Pick a larger split or a smaller total.`};
+    if (f.total > left) return {ok: false, bad: true, say: `There is room for ${moneySay(left)} more on its way.`};
+    return {ok: true, say: depText(f)};
+  }
+  function depSay(x, lots, f) {
+    const p = depPlan(x, lots, f);
+    return `<p class="mg3-line ${p.ok ? 'is-ok' : p.bad ? 'is-caution' : ''}">${p.ok ? sign('tested') : p.bad ? sign('caution') : ''}<span>${esc(p.say)}</span></p>`;
+  }
+  const depItem = el => { const key = el.closest('[data-dep-key]')?.dataset.depKey; return [key, (slotOf(S.slot)?.items || []).find(i => `${i.inv}:${i.idx}` === key)]; };
+  function depPaint(el) {              // in place, so the box being typed in keeps the focus
+    const host = el.closest('[data-dep-key]'), [key, x] = depItem(el), f = depOf(S.slot), lots = draftOf(S.slot).money[key]?.deposits || [];
+    if (!x) return;
+    host.querySelector('.dep-say').innerHTML = depSay(x, lots, f);
+    host.querySelector('[data-act="dep-add"]').disabled = !depPlan(x, lots, f).ok;
+    for (const b of host.querySelectorAll('[data-act="dep-each"]')) b.setAttribute('aria-pressed', String(+b.dataset.to === f.each));
+  }
+  function depSet(key, x, lots) {
+    const d = draftOf(S.slot), sum = lots.reduce((n, l) => n + l.total, 0);
+    if (sum) d.money[key] = {inv: x.inv, idx: x.idx, value: x.value, newValue: x.value + sum, label: 'Money on its way (BuckMe)', deposits: lots}; else delete d.money[key];
+    S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+  }
   // The bank goes up to what its own money boxes hold (max), which shops spend from. Past them it can take extra $85,000
   // stacks (maxStacks), but only when the user ticks the experimental option: a player couldn't spend them (issue #8),
   // and with thousands of them the game nearly froze whenever it paid (issue #21), so at most stackCap count.
@@ -6848,6 +6901,37 @@
           <td>${p.note ? `<span data-no-i18n>${esc(p.note)}</span>` : p.noteId ? `<small data-no-i18n>${esc(p.noteId)}</small>` : ''}</td>
           <td data-no-i18n>${p.owner ? p.owner === 'lucia' ? 'Lucia' : 'Jason' : ''}</td><td class="fig" data-no-i18n>$${nf.format(p.amount)}</td></tr>`).join('')}</tbody></table></div>
         <p class="help">The deposits this save holds now, newest first. A code stands for a name Save Garage doesn’t know yet.</p></details>`;
+    // new deposits for BuckMe's queue, split as picked (money._deposit_chunks): what is on its way stays as it is
+    const depositForm = x => {
+      const key = `${x.inv}:${x.idx}`, cur = d.money[key], lots = cur?.deposits || [], f = depOf(s.file), id = `dep-${x.inv}`;
+      if (cur && !lots.length) return `<p class="mg3-line is-caution">${sign('caution')}<span>To add deposits, first undo the change to the money already on its way.</span></p>`;
+      const box = (k, label) => `<div class="cell wide money"><label for="${id}-${k}">${label}</label><span class="with-unit"><input id="${id}-${k}" class="money-in" type="text" inputmode="numeric" autocomplete="off" data-unit="money" data-dep="${k}" value="${f[k] ? moneySay(f[k]) : ''}" placeholder="$0"></span></div>`;
+      const fresh = stable(cur) !== stable(savedEdit(s, 'money', key));
+      return `<div class="dep-form" data-dep-key="${key}"><h4>Add new deposits</h4>
+        <div class="dep-row">${box('total', 'Total to deposit')}${box('each', 'Split into deposits of')}</div>
+        <div class="mg3-chips" role="group" aria-label="Split into deposits of">${DEP_SPLIT.map(v => `<button class="btn small mg3-chip" data-act="dep-each" data-to="${v}" aria-pressed="${f.each === v}" ${v > x.chunkSize ? 'disabled' : ''}><b data-no-i18n>${moneySay(v)}</b></button>`).join('')}</div>
+        <div class="dep-say" aria-live="polite">${depSay(x, lots, f)}</div>
+        <div class="row"><button class="btn" data-act="dep-add" ${depPlan(x, lots, f).ok ? '' : 'disabled'}>${ic('plus')}Add deposits</button></div>
+        <p class="help"><span>${esc(`One deposit can be up to ${moneySay(x.chunkSize)}, half your BuckMe limit.`)}</span> <span>${esc(`${nf.format(depRoom(x, lots))} of ${x.maxEntries} places in the queue are free.`)}</span></p>
+        ${lots.length ? `<div class="dep-new cell ${fresh ? 'changed' : ''}"><h4>New deposits, added when you save</h4><ul>${lots.map((l, i) => `<li><span>${esc(depText(l))}</span> <b class="fig" data-no-i18n>${moneySay(l.total)}</b> <button class="btn small quiet" data-act="dep-del" data-i="${i}">Remove</button></li>`).join('')}</ul>
+          <p class="mg3-now"><span>On its way after you save:</span> <b class="fig">${moneySay(cur.newValue)}</b></p></div>` : ''}</div>`;
+    };
+    // the amounts worth a button: the limit of each chapter for the bank, the goals of Family Savings, round ones for cash
+    const chips = (x, key, lim) => {
+      const now = shown(x), chip = (v, small, attrs) => `<button class="btn small mg3-chip" ${attrs} aria-pressed="${now === v}"><b data-no-i18n>${moneySay(v)}</b>${small ? `<small>${small}</small>` : ''}</button>`;
+      const fill = v => `data-act="fill" data-to="${v}"${v > lim ? ' disabled' : ''}`;
+      if (x.kind === 'bank') {
+        const raise = v => x.stuck > 0 || extra(x) || over(x) ? null : (x.tiers || []).find(t => t.max === v);
+        return `<div class="mg3-chips" role="group" aria-label="Limit of each chapter"><span class="mg3-chips-t">Limit of each chapter</span>${[15000, 100000, 500000, 2000000].map((v, i) => { const t = v > lim && raise(v);
+          return chip(v, `<span>Chapter ${i + 1}</span>${t ? ' <span>raises the limit</span>' : ''}`, t ? `data-act="bank-goal" data-key="${key}" data-to="${v}" data-tier="${esc(t.tier)}"` : fill(v)); }).join('')}</div>
+          <p class="help">Chapter 5 brings no higher limit: $2,000,000 is the most BuckMe holds.</p>`;
+      }
+      if (x.kind === 'savings') return `<div class="mg3-chips" role="group" aria-label="Savings goals"><span class="mg3-chips-t">Savings goals</span>${[5000, 100000, 500000, 1000000, 2000000].map((v, i) => chip(v, i < 4 ? `<span>Chapter ${i + 1}</span>` : '<span>Last goal</span>', fill(v))).join('')}</div>
+          <p class="help">Chapter 5 adds no other goal: $2,000,000 is the last one.</p>`;
+      if (x.kind === 'cash' || x.kind === 'stash') return `<div class="mg3-chips" role="group" aria-label="Quick amounts">${[1000, 5000, 10000, 15000].filter(v => v < lim).map(v => chip(v, '', fill(v))).join('')}</div>
+          ${x.kind === 'cash' ? '<p class="help">A wallet holds $20,000 in every chapter, and the game cuts off what is above it.</p><p class="help">Leave some room for the cash you pick up in robberies and missions: you can type any amount.</p>' : ''}`;
+      return '';
+    };
     const card = own => {
       const picked = own.kind === 'bank' && (own.tiers || []).find(t => t.tier === d.money[`${own.inv}:${own.idx}`]?.tier && t.max > own.max);
       const x = picked ? {...own, max: picked.max, maxStacks: Math.max(picked.max, own.maxStacks + picked.max - own.max)} : own;
@@ -6857,19 +6941,21 @@
       const on = exp && stacksOn(s.file, key), lim = on ? x.maxStacks : x.max, hid = `mg3-n-${x.kind}-${x.inv}`;
       const quick = main && x.value < lim ? [100000, 1000000].filter(v => v < lim).map(v => `<button class="btn small mg3-quick" data-act="mg3-add" data-by="${v}" aria-describedby="${hid}">+$${nf.format(v)}</button>`).join('') : '';
       const tag = x.experimental ? riskTag(x.tested ? 'tested' : 'experimental') : '';
-      const safe = !main ? `<p class="help">${esc(help(x))}</p>`
+      const safe = x.kind === 'cash' ? '' : !main ? `<p class="help">${esc(help(x))}</p>`
         : x.empty ? `<p class="mg3-line is-caution">${sign('caution')}<span>Your bank account is empty. Filling it adds new money entries to the save, which hasn’t been tested on a PS5 yet. Safe maximum: $${nf.format(x.max)}.</span></p>`
         : `<p class="mg3-line is-ok">${sign('tested')}<span>Safe maximum: $${nf.format(x.max)}. Shops can spend all of it.</span></p>`;
       return `
-        <section class="field mg3-card${main ? ' mg3-main' : ''}${x.kind === 'cash' ? ' cashfield' : x.kind === 'savings' ? ' mg3-savings' : ''}" aria-labelledby="${hid}" style="--tube: var(--sg-tube-${x.inv === 0 ? 'lucia' : 'jason'})">
+        <section class="field mg3-card${main ? ' mg3-main' : ''}${x.kind === 'cash' ? ' cashfield' : x.kind === 'savings' ? ' mg3-savings' : x.kind === 'pending' ? ' mg3-pending' : ''}" aria-labelledby="${hid}" style="--tube: var(--sg-tube-${x.inv === 0 ? 'lucia' : 'jason'})">
           <div class="mg3-card-head"><h3 class="mg3-name" id="${hid}">${who(x)}${esc(name(x))}</h3>${tag}</div>
           <p class="mg3-now"><span>In the save now:</span> <b class="fig">$${nf.format(savedValue(s, 'money', key, x.value))}</b></p>
           ${problem(x, key)}
-          <div class="inputs">${cell({kind: 'money', key, label: 'Amount in dollars', value: x.value, display: String(x.value), unit: 'money', type: 'int', max: lim, wide: true, money: true,
-            attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
+          ${x.kind === 'pending' ? depositList(x) : ''}${x.kind === 'pending' ? depositForm(x) : ''}${x.kind === 'pending' ? `<details class="mg3-over" data-keep="mg3PendAll" ${S.keep.mg3PendAll || (d.money[key] && !d.money[key].deposits) ? 'open' : ''}><summary>${ic('chevron-down')}<span>Change or clear the money already on its way</span></summary>${d.money[key]?.deposits ? '<p class="help">Remove the new deposits first.</p>' : ''}` : ''}
+          ${x.kind === 'pending' && d.money[key]?.deposits ? '' : `<div class="inputs">${cell({kind: 'money', key, label: 'Amount in dollars', value: x.value, display: moneySay(x.value), unit: 'money', type: 'int', max: lim, wide: true, money: true,
+            attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>`}
+          ${chips(x, key, lim)}${x.kind === 'pending' ? `${exp && !d.money[key]?.deposits ? stacksOpt(x, key, on) : ''}</details>` : ''}
           ${safe}
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
-          ${main ? tierOpt(own, key, picked) : ''}${x.kind === 'pending' ? depositList(x) : ''}${exp ? stacksOpt(x, key, on) : ''}</section>`;
+          ${main ? tierOpt(own, key, picked) : ''}${exp && x.kind !== 'pending' ? stacksOpt(x, key, on) : ''}</section>`;
     };
     // 1.70.0 (GitHub #774): a Chapter 1 save from before Buck Me has no bank account; this brings what the mission gives
     const early = () => {
@@ -33005,7 +33091,7 @@
     const pp3Total = (f, dr) => { const own = f.entries.filter(e => e.owner !== 0), key = e => `${e.group}:${e.row}`;
       return own.some(e => dr[key(e)]) ? own.reduce((n, e) => n + Number(dr[key(e)] ? dr[key(e)].newValue : e.value), 0) : f.entries.find(e => e.owner === 0).value; };
     const unitOf = f => ({percent: ['percent', 'float', 0.01, '%'], ms: ['ms', null, 0.01, 'hours'], distance: ['distance', 'float', 0.01, 'km'],
-                          money: ['count', null, 1, '$'], count: ['count', null, 1, ''], level: ['count', null, 1, ''], flag: ['flag', 'bool', 1, '']})[f.unit] || ['count', null, 1, ''];
+                          money: ['money', null, 1, ''], count: ['count', null, 1, ''], level: ['count', null, 1, ''], flag: ['flag', 'bool', 1, '']})[f.unit] || ['count', null, 1, ''];
     const q = S.pp3q?.stats || '';
     const rows = (f, catName) => {
       const [unit, forced, step, unitLabel] = unitOf(f);
@@ -33023,7 +33109,7 @@
             step: e.type === 'float' || unit === 'ms' ? step : 1, max: e.type === 'bool' || f.max == null ? null : maxShown(f),
             attrs: `data-group="${esc(e.group)}" data-row="${e.row}" data-base="${e.base}" data-qual="${e.qual}" data-owner="${e.owner}" data-label="${esc(f.label + ' (' + OWNER[e.owner] + ')')}"`});
         }).join('')}${f.autoTotal ? (() => { const t = f.entries.find(e => e.owner === 0), sum = pp3Total(f, draftOf(s.file).stats); return `<div class="cell auto narrow"><span class="lbl" id="total-${esc(f.id)}">Total, updates itself</span>
-          <span class="with-unit"><input type="number" disabled value="${esc(toDisplay(sum, unit))}" data-total="${esc(f.id)}" data-orig="${t.value}" aria-labelledby="total-${esc(f.id)}"></span><span class="was"></span></div>`; })() : ''}
+          <span class="with-unit"><input ${unit === 'money' ? 'class="money-in" type="text"' : 'type="number"'} disabled value="${esc(toDisplay(sum, unit))}" data-total="${esc(f.id)}" data-orig="${t.value}" aria-labelledby="total-${esc(f.id)}"></span><span class="was"></span></div>`; })() : ''}
         </div></li>`;
     };
     const groups = CATS.map(([id, name, help]) => [id, name, help, d.featured.filter(f => f.category === id)]).filter(x => x[3].length);
@@ -40830,7 +40916,7 @@
       ({label: `${m === 'equip' ? 'Equip' : 'Unequip'} 0x${h.toUpperCase()} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: m === 'equip' ? 'off' : 'worn', newValue: m === 'equip' ? 'worn' : 'off'}))));
     const oeList = ['lucia', 'jason'].flatMap(k => Object.entries(d.outfitEditor?.[k]?.slots || {}).map(([sl, t]) =>
       ({label: `Outfit slot ${sl} ${t ? 'set' : 'emptied'} (${k === 'lucia' ? 'Lucia' : 'Jason'})`, value: '', newValue: t ? t.kits.length + ' garments' : 'empty'})));
-    return [...Object.values(d.money), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...(d.restoreSafehouse ? gaHouseReview(s.file) : []), ...sameLines(Object.values(d.stats)), ...worldList, ...Object.values(d.raw || {}), ...compList];
+    return [...Object.values(d.money).map(c => ({...c, value: moneySay(c.value), newValue: moneySay(c.newValue)})), ...Object.values(d.ammo), ...mammoList, ...gunList, ...consList, ...itemList, ...outfitList, ...eqList, ...oeList, ...(gaCount(d.garage) ? gaReview(s.file) : []), ...(d.restoreSafehouse ? gaHouseReview(s.file) : []), ...sameLines(Object.values(d.stats)), ...worldList, ...Object.values(d.raw || {}), ...compList];
   }
   // UNDO IN THE BAR (1.71.0; 8_t_2 on Discord, 31 Dec 2026: an error said to undo something, there was no way back but
   // Discard, and about 5,000 picks were gone). Every change to a save's draft leaves a copy of the draft before it, for as
@@ -41072,6 +41158,7 @@
 
   // ------------------------------------------------------------ input handling
   function onEdit(el) {
+    moneyText(el);
     const s = slotOf(S.slot);
     if (!s) return;
     const kind = el.dataset.edit;
@@ -41109,6 +41196,11 @@
     if (kind === 'money') { const f = $(`[data-face="${key}"]`); if (f) f.textContent = '$' + nf.format(same ? orig : newValue); }   // the bank card shows the new balance
     renderPending();
     renderCounts();
+  }
+
+  function chipPaint(input) {          // which of the card's amounts is in the box
+    const v = fromDisplay(input.value, 'money');
+    for (const b of input.closest('.mg3-card')?.querySelectorAll('.mg3-chip[data-act="fill"], .mg3-chip[data-act="bank-goal"]') || []) b.setAttribute('aria-pressed', String(+b.dataset.to === v));
   }
 
   // a money amount that jumps (Max) rolls from the old value to the new one; typing never animates
@@ -41822,10 +41914,33 @@
       toast(`The bank will be set to $${nf.format(+b.dataset.to)}, all in its own money boxes, when you save edits.`);
       return;
     }
+    if (a === 'bank-goal') {       // a later chapter's limit as the amount: the bank's own boxes of that tier come with it
+      const d = draftOf(S.slot), key = b.dataset.key, x = (slotOf(S.slot)?.items || []).find(i => `${i.inv}:${i.idx}` === key);
+      if (!x) return;
+      d.money[key] = {...(d.money[key] || {inv: x.inv, idx: x.idx, value: x.value}), newValue: +b.dataset.to, label: 'Bank account (higher BuckMe limit)', tier: b.dataset.tier};
+      S.keep.mg3Tier = true;
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $(`.mg3-main .mg3-chip[data-to="${b.dataset.to}"]`)?.focus({preventScroll: true});
+      return;
+    }
+    if (a === 'dep-each') {        // BuckMe's new deposits (depositForm)
+      const f = depOf(S.slot), box = b.closest('[data-dep-key]').querySelector('[data-dep="each"]');
+      f.each = +b.dataset.to; box.value = moneySay(f.each); depPaint(b);
+      return;
+    }
+    if (a === 'dep-add' || a === 'dep-del') {
+      const [key, x] = depItem(b), f = depOf(S.slot), lots = [...(draftOf(S.slot).money[key]?.deposits || [])];
+      if (!x) return;
+      if (a === 'dep-del') lots.splice(+b.dataset.i, 1);
+      else { if (!depPlan(x, lots, f).ok) return; lots.push({total: f.total, each: f.each}); f.total = 0; }
+      depSet(key, x, lots);
+      $('[data-dep="total"]')?.focus({preventScroll: true});
+      return;
+    }
     if (a === 'mg3-add') {      // 1.53.0 quick amounts on the bank (+$100,000, +$1,000,000): add to what the box holds, up to its Max
-      const input = b.parentElement.querySelector('input[type="number"]');
+      const input = b.closest('.mg3-card')?.querySelector('input[data-edit="money"]');
       if (!input) return;
-      const v = fromDisplay(input.value, 'money', 'int'), from = v != null && input.getAttribute('aria-invalid') !== 'true' ? v : Number(input.dataset.init);
+      const v = fromDisplay(input.value, 'money', 'int'), from = v != null && input.getAttribute('aria-invalid') !== 'true' ? v : fromDisplay(input.dataset.init, 'money');
       const to = Math.min(Number(input.max), from + Number(b.dataset.by));
       if (!(to > from)) { input.focus(); return; }          // already at (or past) the most it can take: never lower it
       const face = $(`[data-face="${input.dataset.key}"]`), was = face ? Number(face.textContent.replace(/[^0-9]/g, '')) : null;
@@ -41834,9 +41949,10 @@
       return;
     }
     if (a === 'fill') {
-      const input = b.parentElement.querySelector('input[type="number"]');
+      const input = b.parentElement.querySelector('input[type="number"]') || b.closest('.mg3-card')?.querySelector('input[data-edit="money"]');
       const face = input && $(`[data-face="${input.dataset.key}"]`), from = face ? Number(face.textContent.replace(/[^0-9]/g, '')) : null;
       if (input) { input.value = b.dataset.to; onEdit(input); }
+      if (input?.dataset.edit === 'money') chipPaint(input);
       if (face && from != null) roll(face, from, Number(b.dataset.to));   // Max: the balance rolls up on the card
       return;
     }
@@ -43385,7 +43501,9 @@
       return;
     }
     if (el.dataset.pp3Q !== undefined) { pp3Filter(el); return; }   // Stats and Save data: hide the rows that don't match
-    if (el.dataset.edit && el.type !== 'checkbox') onEdit(el);
+    if (el.dataset.unit === 'money' && e.inputType === 'insertFromPaste') el.value = el.value.replace(/[.,]\d{1,2}\s*$/, '');    // cents of a pasted amount
+    if (el.dataset.dep) { moneyText(el); depOf(S.slot)[el.dataset.dep] = fromDisplay(el.value, 'money') || 0; depPaint(el); return; }
+    if (el.dataset.edit && el.type !== 'checkbox') { onEdit(el); if (el.dataset.edit === 'money') chipPaint(el); }
     if (el.dataset.world) onWorld(el);
     if (el.dataset.tp) onTeleport(el);
     if (el.dataset.tpQ !== undefined) {             // Teleport: the named spots, as you type

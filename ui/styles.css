@@ -319,22 +319,22 @@ select:disabled { opacity: .42; cursor: not-allowed; }
 .cell { display: grid; gap: var(--sg-space-1); align-content: start; }
 .cell > label, .cell .lbl { font-size: var(--sg-text-label); color: var(--sg-text-2); letter-spacing: var(--sg-tracking-label); }
 .with-unit { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); align-items: center; }
-input[type="number"], input[type="search"], input.ip {
+:is(input[type="number"], input.money-in), input[type="search"], input.ip {
   min-height: var(--sg-control-h); padding: 0 .9rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-input-border);
   background: var(--sg-input-bg); color: var(--sg-text-1); font: 600 1.0625rem/1 var(--sg-font-text); font-variant-numeric: tabular-nums;
   transition: border-color var(--sg-dur-fast) var(--sg-ease-out), box-shadow var(--sg-dur-base) var(--sg-ease-out), background-color var(--sg-dur-fast);
 }
-input[type="number"] { width: 9.5rem; -moz-appearance: textfield; appearance: textfield; }
-input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+:is(input[type="number"], input.money-in) { width: 9.5rem; -moz-appearance: textfield; appearance: textfield; }
+:is(input[type="number"], input.money-in)::-webkit-inner-spin-button, :is(input[type="number"], input.money-in)::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input::placeholder { color: var(--sg-text-3); font-weight: 400; opacity: 1; }
-@media (hover: hover) and (pointer: fine) { input[type="number"]:hover:not(:disabled), input[type="search"]:hover, input.ip:hover { border-color: var(--sg-input-border-hover); } }
-input[type="number"]:focus-visible, input[type="search"]:focus-visible, input.ip:focus-visible { outline: none; border-color: var(--sg-input-border-focus); box-shadow: 0 0 0 3px rgb(255 104 155 / .3); }
+@media (hover: hover) and (pointer: fine) { :is(input[type="number"], input.money-in):hover:not(:disabled), input[type="search"]:hover, input.ip:hover { border-color: var(--sg-input-border-hover); } }
+:is(input[type="number"], input.money-in):focus-visible, input[type="search"]:focus-visible, input.ip:focus-visible { outline: none; border-color: var(--sg-input-border-focus); box-shadow: 0 0 0 3px rgb(255 104 155 / .3); }
 input:disabled { opacity: .42; cursor: not-allowed; }
-.cell.wide input[type="number"] { width: 12rem; }
-.cell.narrow input[type="number"] { width: 7.5rem; }
-.cell.money input[type="number"] { color: var(--sg-cash); }
+.cell.wide :is(input[type="number"], input.money-in) { width: 12rem; }
+.cell.narrow :is(input[type="number"], input.money-in) { width: 7.5rem; }
+.cell.money :is(input[type="number"], input.money-in) { color: var(--sg-cash); }
 .was { min-height: 1.3em; font-size: var(--sg-text-label); color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
-.cell.changed input[type="number"] {
+.cell.changed :is(input[type="number"], input.money-in) {
   border-color: rgb(253 93 98 / .55); box-shadow: 0 10px 18px -12px rgb(250 40 137 / .9);
   background: var(--sg-sunset) bottom / 100% 2px no-repeat, var(--sg-input-bg);
 }
@@ -3747,9 +3747,9 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 }
 
 /* ================================================================ right to left: numbers, money and codes stay left to right */
-[dir="rtl"] .cash, [dir="rtl"] .num, [dir="rtl"] .fig, [dir="rtl"] input[type="number"], [dir="rtl"] .title-card strong, [dir="rtl"] .comp-summary .big,
+[dir="rtl"] .cash, [dir="rtl"] .num, [dir="rtl"] .fig, [dir="rtl"] :is(input[type="number"], input.money-in), [dir="rtl"] .title-card strong, [dir="rtl"] .comp-summary .big,
 [dir="rtl"] .raw td small.after, [dir="rtl"] .upd-status .pct, [dir="rtl"] .was { unicode-bidi: isolate; }
-[dir="rtl"] .cash, [dir="rtl"] .num, [dir="rtl"] .fig, [dir="rtl"] input[type="number"], [dir="rtl"] .title-card strong, [dir="rtl"] .comp-summary .big, [dir="rtl"] .upd-status .pct { direction: ltr; }
+[dir="rtl"] .cash, [dir="rtl"] .num, [dir="rtl"] .fig, [dir="rtl"] :is(input[type="number"], input.money-in), [dir="rtl"] .title-card strong, [dir="rtl"] .comp-summary .big, [dir="rtl"] .upd-status .pct { direction: ltr; }
 [dir="rtl"] [data-no-i18n] { unicode-bidi: plaintext; }
 [dir="rtl"] .weapons li .nm, [dir="rtl"] .vehicles span { unicode-bidi: plaintext; }
 
@@ -5231,7 +5231,7 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 .mg3-card .cell .was { display: none; }                   /* "In the save now" says it */
 .mg3-card .inputs > .cell { flex: 1 1 100%; }
 .mg3-card .with-unit { flex-wrap: nowrap; }
-.mg3-card .cell input[type="number"], .mg3-card .cell.wide input[type="number"] { flex: 1 1 7rem; width: auto; min-width: 0; max-width: 14rem; }
+.mg3-card .cell :is(input[type="number"], input.money-in), .mg3-card .cell.wide :is(input[type="number"], input.money-in) { flex: 1 1 7rem; width: auto; min-width: 0; max-width: 14rem; }
 .mg3-card .help { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure-narrow); }
 .mg3-card .stacks-opt { max-width: none; padding-top: var(--sg-space-2); }
 .mg3-wait { display: none; align-items: center; gap: .45rem; color: var(--sg-text-accent); font-size: var(--sg-text-small); font-weight: 600; }
@@ -5246,9 +5246,28 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 :root[data-text-size] body:has(.mg3-main .inputs :focus-visible) :is(.mast, .edit-nav) { top: auto; }
 .mg3-main.field.mg3-card { padding: var(--sg-space-5) var(--sg-space-6); }
 .mg3-main .mg3-name { font: var(--sg-display-weight) calc(var(--sg-display-scale) * var(--sg-text-h3))/var(--sg-leading-heading) var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
-.mg3-main .cell.wide input[type="number"] { flex: 0 1 15rem; max-width: none; min-height: 3.25rem; font-size: 1.375rem; }
+.mg3-main .cell.wide :is(input[type="number"], input.money-in) { flex: 0 1 15rem; max-width: none; min-height: 3.25rem; font-size: 1.375rem; }
 .mg3-main .with-unit { flex-wrap: wrap; gap: var(--sg-space-2); }
 .mg3-main .with-unit .btn.small { min-height: var(--sg-control-h); padding-inline: 1rem; font-size: var(--sg-text-body); }
+/* amounts on buttons, and BuckMe's new deposits */
+.mg3-chips { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--sg-space-2); }
+.mg3-chips-t { flex: 1 1 100%; color: var(--sg-text-2); font-size: var(--sg-text-label); letter-spacing: var(--sg-tracking-label); }
+.mg3-chip { flex-direction: column; gap: .1rem; padding-block: .4rem; line-height: 1.2; }
+.mg3-chip b { font-variant-numeric: tabular-nums; direction: ltr; }
+.mg3-chip small { color: var(--sg-text-2); font-size: .75rem; font-weight: 500; }
+.mg3-chip[aria-pressed="true"] { border-color: var(--sg-cash); color: var(--sg-cash); }
+.mx-page .mg3-cards > .field.mg3-pending { display: flex; flex-direction: column; align-items: stretch; gap: var(--sg-space-3); }
+.cell.narrow input.money-in { width: 9rem; }
+.mg3-pending .mg3-over > .inputs { margin: var(--sg-space-2) 0; }
+.dep-form { display: grid; gap: var(--sg-space-3); padding: var(--sg-space-4); border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); background: rgb(255 255 255 / .02); }
+.dep-form h4 { margin: 0; font: 600 1rem/1.3 var(--sg-font-text); color: var(--sg-text-1); }
+.dep-form p { margin: 0; }
+.dep-row { display: flex; flex-wrap: wrap; gap: var(--sg-space-4); }
+.dep-row .cell { flex: 0 1 14rem; }
+.dep-new { gap: var(--sg-space-2); padding-top: var(--sg-space-3); border-top: 1px solid var(--sg-line-1); }
+.dep-new ul { display: grid; gap: var(--sg-space-2); margin: 0; padding: 0; list-style: none; }
+.dep-new li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; }
+.dep-new li .fig { color: var(--sg-cash); font-variant-numeric: tabular-nums; direction: ltr; }
 .mg3-cards + .mg3-limits, .mg3-limits + .mg3-cards { margin-top: var(--sg-space-5); }
 /* the limits in plain words */
 .mg3-limits { padding: var(--sg-space-5); border-radius: var(--sg-radius-lg); border: 1px dashed var(--sg-line-2); background: rgb(255 255 255 / .02); }
@@ -5340,7 +5359,7 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
   .mg3-main .with-unit [data-act="fill"] { grid-column: 1 / -1; }
   .mg3-money-top .bank-face { aspect-ratio: auto; min-height: 8.5rem; }   /* a shorter card on phones: the bank's own card follows */
   .mg3-main .cell, .mg3-main .inputs > .cell { width: 100%; }
-  .mg3-main .cell.wide input[type="number"] { width: 100%; }
+  .mg3-main .cell.wide :is(input[type="number"], input.money-in) { width: 100%; }
   .mg3-limits { padding: var(--sg-space-4); }
   .mg3-problem { padding: var(--sg-space-3); }
   .mg3-about-body { padding-inline-start: 0; }
@@ -5652,7 +5671,7 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
   .pp3-stat-vals, .pp3-val { justify-content: flex-start; }
   /* Lucia, Jason and the total side by side, so a stat stays one short card */
   .pp3-stat-vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sg-space-3) var(--sg-space-2); align-items: stretch; }
-  .pp3-stat-vals .cell.narrow input[type="number"] { width: 100%; }
+  .pp3-stat-vals .cell.narrow :is(input[type="number"], input.money-in) { width: 100%; }
   .pp3-stat-vals .cell > label, .pp3-stat-vals .cell .lbl { overflow-wrap: anywhere; }
   .pp3-stat-vals .cell { grid-template-rows: 1fr auto auto; }
   .pp3-stat-vals .cell > label, .pp3-stat-vals .cell > .lbl { align-self: end; }

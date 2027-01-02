@@ -427,12 +427,34 @@ def _is_pending_placeholder(entry):
             and entry.get(K_DELTA, 0) == 0 and entry.get(K_BALANCE, 0) == 0)
 
 
-def _ledger_set_pending(txt, target, chunk_size, pend_info):
+def _deposit_chunks(ch, it):
+    """The amounts of a pending change's 'deposits' ([{total, each}]): each total in amounts of `each`, the last one
+    the rest. They come on top of what is queued, so newValue has to be the old value and their sum; an amount is at most
+    chunkSize, and the queue holds at most PENDING_MAX_ENTRIES with what is waiting already."""
+    out = []
+    lots = ch['deposits']
+    if it['kind'] != 'pending' or not isinstance(lots, list) or not 0 < len(lots) <= PENDING_MAX_ENTRIES:
+        raise SaveError('bad_request')
+    for d in lots:
+        if not isinstance(d, dict) or set(d) != {'total', 'each'} or any(type(v) is not int or v < 1 for v in d.values()) \
+                or d['each'] > it['chunkSize'] or d['total'] > d['each'] * PENDING_MAX_ENTRIES:
+            raise SaveError('bad_request')
+        n, rest = divmod(d['total'], d['each'])
+        out += [d['each']] * n + ([rest] if rest else [])
+    if ch['newValue'] != it['value'] + sum(out):
+        raise SaveError('bad_request')
+    if ch['newValue'] > it['max'] or it['entries'] + len(out) > PENDING_MAX_ENTRIES:
+        raise SaveError('out_of_range')
+    return out
+
+
+def _ledger_set_pending(txt, target, chunk_size, pend_info, new=None):
     """Replace the ScriptBankLedger pending queue ($0x92a8e532) in place so its chunks sum to target.
     When target is 0, preserves any completed non-active entries verbatim (or writes the game's single all-zero
     placeholder when none remain). When raising above an active queue whose active entries sum to old, keeps the whole
     existing queue verbatim and appends new chunks when the combined entry count stays within PENDING_MAX_ENTRIES;
-    otherwise rebuilds active chunks of at most chunk_size while keeping as many completed non-active entries as fit."""
+    otherwise rebuilds active chunks of at most chunk_size while keeping as many completed non-active entries as fit.
+    new: the amounts to append (_deposit_chunks); then every active entry stays, and the oldest completed ones make room."""
     import featurelib as fl                     # imported here: featurelib imports this module
     try:
         arr_s, arr_e = fl.walk(txt, '$0x24d043f2', fl.key(SEC_LEDGER), '$0x45a134ec', LEDGER_PENDING)
@@ -454,7 +476,12 @@ def _ledger_set_pending(txt, target, chunk_size, pend_info):
     owner_id = pend_info.get('owner', 0xc0000002)
     keep_raw = None
     rem = target
-    if existing and target > existing_sum and existing_sum == pend_info.get('old', -1):
+    if new:
+        kept = [r for r in raw_els if not _is_pending_placeholder(json.loads(r))]
+        for raw in non_active[:max(0, len(kept) + len(new) - PENDING_MAX_ENTRIES)]:
+            kept.remove(raw)
+        keep_raw, chunks, rem = b','.join(kept), new, 0
+    elif existing and target > existing_sum and existing_sum == pend_info.get('old', -1):
         extra = _pending_chunks(target - existing_sum, chunk_size, PENDING_MAX_ENTRIES)
         if len(raw_els) + len(extra) <= PENDING_MAX_ENTRIES and all(c <= chunk_size for c in extra):
             keep_raw = txt[inner_s:e]           # the whole existing queue verbatim: completed/placeholder entries too
@@ -1232,6 +1259,7 @@ def patch(b, changes):
         if not isinstance(stacks, bool) or not isinstance(repair, bool) or (repair and it['kind'] != 'bank'):
             raise SaveError('bad_request')
         nv = int(round(ch['newValue']))
+        lots = _deposit_chunks(ch, it) if 'deposits' in ch else None       # new BuckMe deposits, split as picked
         tier = ch.get('tier')
         limit_only = tier is not None and nv == it['value'] and not repair and not it.get('stuck')
         if not limit_only and not 0 <= nv <= 2147483647:
@@ -1323,7 +1351,7 @@ def patch(b, changes):
             pend_now[it['inv']] = nv
             i_led = _sec(ents, SEC_LEDGER)
             pinfo = dict(info['pending_ledger'], old=old)
-            secs[i_led], n_ent = _ledger_set_pending(secs[i_led], nv, it.get('chunkSize', 1), pinfo)
+            secs[i_led], n_ent = _ledger_set_pending(secs[i_led], nv, it.get('chunkSize', 1), pinfo, lots)
             log.append({'what': 'pending_ledger', 'entries': n_ent})
         elif it['kind'] == 'savings':
             for si, sid in enumerate(ids):

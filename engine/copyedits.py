@@ -70,6 +70,15 @@ def _money(src, dst, changes, skipped):
             continue
         nc = {'inv': dt['inv'], 'idx': dt['idx'], 'value': dt['value'], 'newValue': int(round(ch['newValue'])),
               'label': _label(ch, '')}
+        if ch.get('deposits'):                                  # new BuckMe deposits: added to what that save waits for
+            nc.update(newValue=dt['value'] + sum(x['total'] for x in ch['deposits']), deposits=ch['deposits'])
+            try:
+                money._deposit_chunks(nc, dt)
+            except money.SaveError:                             # they don't fit its queue or its BuckMe limit
+                skipped.append({'part': 'money', 'label': _label(ch, 'Money'), 'why': 'not_in_save'})
+                continue
+            out.append(nc)
+            continue
         if ch.get('stacks') and dt.get('maxStacks', 0) > dt.get('max', 0):
             nc['stacks'] = True
         if ch.get('repair') and dt.get('foreignBoxes'):
