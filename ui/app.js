@@ -36043,6 +36043,45 @@
     if (R.problem) return ['relationship_locked', 'relationship_disabled'].includes(R.problem) && !relMaxed(R, top) ? 'force' : null;
     return R.level != null && R.level > top ? 'force' : R.value < R.cap ? R.cap : null;
   }
+  // Four more quick actions for both of them. plan: what is left to do as [who, draft picks], [] when all is done
+  function quickMore(w, d, id) {
+    const P = w.player, out = [];
+    if (id === 'seven') { const c = w.clock, t = d.time || c; return c && (t.hour !== 7 || t.minute !== 0 || t.days) ? [['time', {hour: 7, minute: 0}]] : []; }
+    for (const c of P?.characters || []) {
+      const own = d[c.key] || {}, V = c.vest || {};
+      if (id === 'freeze') { const f = w.levels?.characters?.find(x => x.key === c.key)?.freeze; if (f && !(d.levels?.[c.key]?.freeze != null ? d.levels[c.key].freeze === 1 : f.on)) out.push([c.key, {freeze: 1}]); }
+      else if (id === 'profile' && c.profile != null) {
+        const lv = own.profileForce ? 0 : own.profileLevel ?? c.profileLevel, ch = {};
+        if (Math.fround(own.profile ?? c.profile) !== Math.fround(P.profileMax)) ch.profile = P.profileMax;
+        if (lv) ch.profileLevel = 0;
+        if (Object.keys(ch).length) out.push([c.key, ch]);
+      } else if (id === 'vest' && ['can_add', 'worn', 'stored'].includes(V.state) && P.strongVests?.length) {
+        const top = Math.max(...P.strongVests), ch = {};
+        if (V.canWear) { if (!own.wearVest) ch.wearVest = true; } else if (V.state === 'can_add' && !own.vest) ch.vest = true;
+        if (own.strongVest !== top && !(V.max === top && V.armour === top && own.strongVest == null)) ch.strongVest = top;
+        if (Object.keys(ch).length) out.push([c.key, ch]);
+      }
+    }
+    return out;
+  }
+  function quickMoreRun(file, id) {
+    const w = S.world[file], d = draftOf(file).world;
+    quickRun(file, () => { for (const [who, ch] of quickMore(w, d, id)) {
+      if (who === 'time') { if (w.clock.hour === 7 && w.clock.minute === 0) delete d.time; else d.time = ch; continue; }
+      if (id === 'freeze') { d.levels = {...(d.levels || {}), [who]: {...(d.levels?.[who] || {}), ...ch}}; continue; }
+      const own = {...(d[who] || {}), ...ch};
+      if (id === 'profile') delete own.profileForce;
+      if (id === 'vest') { delete own.removeVest; if (own.wearVest) delete own.vest; }
+      d[who] = own;
+    } });
+  }
+  function quickMoreRow(s) {
+    const w = S.world[s.file], d = draftOf(s.file).world;
+    const btn = (id, icon, title, sub) => { const n = quickMore(w, d, id).length;
+      return `<button type="button" class="qk-btn qk-more" data-act="quick-more" data-id="${id}" ${n ? '' : 'disabled'}><span class="qk-faces" aria-hidden="true">${ic(icon)}</span><span class="qk-t">${title}</span><span class="qk-s">${n ? sub : 'Done or picked'}</span></button>`; };
+    return `<div class="qk-row">${btn('freeze', 'health', 'Turn all four on for both', 'No hunger, tiredness or fitness loss')}${btn('profile', 'user', 'Professional profile for both', `<span data-no-i18n>+${nf.format(w.player.profileMax)}</span>`)}
+      ${btn('vest', 'armour', 'Strongest vest on both', 'No damage at all')}${w.clock ? btn('seven', 'sun-moon', 'Morning of the same day', '<span data-no-i18n>07:00</span>') : ''}</div>`;
+  }
   function quickGroup(s) {
     const w = S.world[s.file], d = draftOf(s.file).world, P = w.player;
     if (!P) return '';
@@ -36061,6 +36100,7 @@
     return `<section class="group qk" aria-labelledby="qk-h"><div class="section-head"><h3 id="qk-h">Max everything</h3>${riskTag('experimental')}
         <p>One click for strength, cardio and focus, the health, stamina, melee and focus bars, the special meter, skills to 60, health and armour. Health and armour are shared by both.</p></div>
       <div class="qk-row">${have.length > 1 ? btn('both', 'Max both', have.reduce((n, k) => n + maxCount(maxPlan(w, d, k)), 0) + shared) : ''}${have.map(k => btn(k, k === 'jason' ? 'Max Jason' : 'Max Lucia', left(k))).join('')}${rel}</div>
+      ${quickMoreRow(s)}
       ${note}${any ? `<p class="qk-done"><span class="note">Picked. Save edits to apply it.</span> <button type="button" class="btn small quiet" data-act="quick-undo">${ic('undo')}Undo</button></p>` : ''}</section>`;
   }
 
@@ -42752,6 +42792,7 @@
       onTeleport(box.querySelector('[data-tp="x"]'));
       return;
     }
+    if (a === 'quick-more') { quickMoreRun(S.slot, b.dataset.id); S.mainKey = ''; renderMain(); renderPending(); renderCounts(); return; }
     if (a === 'quick-undo') {                   // back to the picks there were before the quick actions
       const q = quickLast(S.slot);
       if (q) { draftOf(S.slot).world = JSON.parse(q.was); delete S.quickUndo[S.slot]; }

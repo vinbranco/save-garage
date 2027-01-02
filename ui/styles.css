@@ -4522,6 +4522,9 @@ a.mast-pill { text-decoration: none; }
 /* Record optional tasks (sidemissions.py, 1.51.0): the tasks the save offers, a column of checkboxes */
 .ot-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .25rem var(--sg-space-3); margin-top: var(--sg-space-2); }
 .ot-row small { color: var(--sg-text-2); }
+/* the second row of quick actions of Lucia and Jason */
+.qk-row + .qk-row { margin-top: var(--sg-space-3); }
+.qk-more { --qk: var(--sg-ok); }
 
 /* ---- calmer screens (1.52.0): long help in two lines with More help, advanced options folded, one warning at a time */
 .is-clamped { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
