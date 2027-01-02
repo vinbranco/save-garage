@@ -214,7 +214,7 @@ console.log(JSON.stringify(out));
         self.assertIn('${sendKeyNotes(job, refusal)}', render)
         self.assertNotIn('job.keyBusy', render)                                  # only through sendKeyNotes
         self.assertIn('uploadNoFilesHelp(refusal.hint, refusal)}</div>` : \'\')\n            + jobProblem(', render)
-        self.assertIn('${keySourceLine(job)}<pre', block('  const logBlock = job =>', '\n'))
+        self.assertIn('${keySourceLine(job)}<div class="term">', block('  const logBlock = job =>', '\n'))
         self.assertIn('trackRefusal(job);\n    trackStall(job);', UI)
         self.assertIn('S.noFiles?.id === job.id) S.stall = null', UI)         # the network checklist waits behind it
         self.assertIn('keyBusyCard(keyBlock(st), true)', UI)

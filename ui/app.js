@@ -2914,6 +2914,7 @@
         el.scrollLeft = left;
         if (end) { el.scrollTop = el.scrollHeight; follow.push(el); } else el.scrollTop = top;
       }
+      if (typeof termUp === 'function') for (const el of box.querySelectorAll('pre')) termUp(el);      // its Newest line button, while it isn't at its end
       if (follow.length && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { for (const el of follow) el.scrollTop = el.scrollHeight; });
       if (focused && (!document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected)) find(focused)?.focus?.({preventScroll: true});
       if (picked) {
@@ -40453,7 +40454,29 @@
   // under an error without hunting for it (Discord, 1.51.0)
   // a send-back's Show details says first where its transfer keys came from (keySourceLine, GitHub #295)
   // Copy details stands beside it, so the log can be copied without opening it
-  const logBlock = job => (job.log || []).length ? `<div class="log-box"><details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<pre tabindex="0" data-no-i18n>${esc(logLines(job.log).join('\n'))}</pre></details><button type="button" class="btn small log-copy" data-act="log-copy">${ic('copy')}Copy details</button></div>` : '';
+  // THE LOG AS A TERMINAL. It opens at its newest line and follows the new ones; scrolled up, it stays there and a
+  // button goes back to the end. While the job runs, the last row has turning squares, the step and how far it is
+  const logRow = text => {
+    const m = /^(\d{4}-\d\d-\d\d )(\S+)(\s+\+\S+\s\s)([^]*)$/.exec(text), msg = m ? m[4] : text;
+    const kind = /\b(error|failed|failure|refused|traceback|exception|timed out|couldn.t|can.t)\b/i.test(msg) ? 'bad' : /^stage: /.test(msg) ? 'step'
+      : /\b(answered|complete[d]?|uploaded|downloaded|ready|paired|saved)\b/i.test(msg) ? 'good' : /^\[\w+\]/.test(msg) ? 'wire' : '';
+    return `<span class="tl${kind ? ' is-' + kind : ''}">${m ? `<span class="tl-d">${m[1]}</span><span class="tl-t">${m[2]}</span><span class="tl-g">${m[3]}</span>` : ''}${esc(msg)}</span>`;
+  };
+  const termFoot = job => {
+    const p = job.progress, of = p && p.total ? Math.min(100, Math.round(100 * (p.files || 0) / p.total)) : null;
+    if (job.status === 'running') return `<div class="term-foot is-live"><span class="term-spin" aria-hidden="true">${'<i></i>'.repeat(6)}</span><span class="term-now">${esc(STAGE[job.stage] || 'Working…')}</span>${of == null ? ''
+      : `<span class="term-bar" aria-hidden="true"><i style="width: ${of}%"></i></span><span class="term-n" data-no-i18n>${p.files || 0}/${p.total}</span>`}</div>`;
+    const end = {done: ['is-good', 'check-circle', 'Done'], error: ['is-bad', 'danger', 'Failed'], failed: ['is-bad', 'danger', 'Failed']}[job.status];
+    return end ? `<div class="term-foot ${end[0]}">${ic(end[1])}<span class="term-now">${end[2]}</span></div>` : '';
+  };
+  const logBlock = job => (job.log || []).length ? `<div class="log-box"><details class="log"><summary>${ic('chevron-down')}<span>Show details</span></summary>${keySourceLine(job)}<div class="term"><div class="term-head" aria-hidden="true"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-name" data-no-i18n>save-garage — ${esc(job.kind || 'log')}</span></div><pre tabindex="0" data-no-i18n>${logLines(job.log).map(logRow).join('\n')}</pre><button type="button" class="term-end" data-act="log-end">${ic('chevron-down')}<span>Newest line</span></button>${termFoot(job)}</div></details><button type="button" class="btn small log-copy" data-act="log-copy">${ic('copy')}Copy details</button></div>` : '';
+  const termEnd = pre => { if (pre) pre.scrollTop = pre.scrollHeight; };
+  const termUp = pre => pre.closest('.term')?.classList.toggle('is-up', pre.scrollTop + pre.clientHeight < pre.scrollHeight - 4);
+  // opened by hand (a drawing opens it again too, and then it stays where it was)
+  document.addEventListener('click', e => { const d = e.target.closest?.('.log-box > details.log > summary')?.parentElement; if (d && !d.open) setTimeout(() => termEnd(d.querySelector('.term pre'))); }, true);
+  document.addEventListener('scroll', e => { if (e.target.nodeType === 1 && e.target.matches('.term pre')) termUp(e.target); }, {capture: true, passive: true});
+  // the box is drawn anew every second or so: the squares go on turning where they were, not from the start
+  document.addEventListener('animationstart', e => { if (e.target.matches?.('.term-spin i')) for (const x of e.target.getAnimations()) x.startTime = 0; }, true);
 
   // ------------------------------------------------------------ pending bar
   // ---- copying one save's edits to others (issue #27): the server matches each edit to the same thing in each save
@@ -41404,6 +41427,7 @@
       } else navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(() => toast(T('Copied.'), 'ok'), () => toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error')) : toast(T('Couldn’t copy it. Allow this page to use the clipboard and try again.'), 'error');
       return;
     }
+    if (a === 'log-end') { termEnd(b.closest('.term')?.querySelector('pre')); return; }
     if (a === 'log-copy') {                     // a job's Show details: where its keys came from and its whole log, as shown
       // said in a toast: the job box is drawn new every second or so, and a word on the button would go with it
       const box = b.closest('.log-box'), pre = box?.querySelector('pre');

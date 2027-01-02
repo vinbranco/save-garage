@@ -19,14 +19,15 @@ def part(start, end):
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Block(unittest.TestCase):
     def test_the_button_is_outside_the_part_that_opens(self):
-        js = ('const ic = () => "", esc = s => s, keySourceLine = () => "[keys]", logLines = l => l.map(x => x.m);' + part('  const logBlock = job => ', '\n')
+        js = ('const ic = () => "", esc = s => s, keySourceLine = () => "[keys]", logLines = l => l.map(x => x.m), logRow = s => s, termFoot = () => "[foot]";' + part('  const logBlock = job => ', '\n')
               + ';console.log(JSON.stringify([logBlock({log: [{m: "a"}, {m: "b"}]}), logBlock({log: []}), logBlock({})]))')
         r = nodescript.run(['node', '-e', js], capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
         got, none, without = json.loads(r.stdout)
         self.assertEqual((none, without), ('', ''))
         self.assertTrue(got.startswith('<div class="log-box"><details class="log">'))
-        self.assertIn('a\nb</pre></details><button', got)
+        self.assertIn('a\nb</pre>', got)
+        self.assertIn('[foot]</div></details><button', got)
         self.assertLess(got.index('</details>'), got.index('data-act="log-copy"'))
 
 
