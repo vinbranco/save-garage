@@ -52,16 +52,17 @@ class Refill(unittest.TestCase):
     def test_what_is_left_out(self):
         code = part('  function rfPlan(file, whos, all', '  const rfSnap = ')
         self.assertIn("x.byItself || x.type === 'minigun'", code)                                     # minigun ammo
+        self.assertIn('if (!x.thrown || ', code)                                 # a thrown weapon used up comes back as the weapon
         self.assertIn("x.state === 'add' && x.unseen", code)                     # a pocket item the game shows nowhere, unless carried
         self.assertIn('return all ? out : out.filter(x => !x.exp);', code)       # the experimental ones only when asked for
-        self.assertEqual(len(re.findall(r'\bexp: ', code)), 3)                     # consumables, ammo types and spare vests
+        self.assertEqual(len(re.findall(r'\bexp: ', code)), 4)                     # consumables, ammo types, thrown weapons and spare vests
         self.assertEqual(code.count('room-- < 1'), 2)                            # never past the free inventory slots
         self.assertEqual(JS.count('${refillCard(s)}'), 2)                        # in the trunk view and on Guns and ammo
 
     def test_the_count_is_told_by_kind(self):
         code = part('  function rfPlan(file, whos, all', '  const rfDraw = ')
         self.assertEqual({k for k in re.findall(r"kind: '(\w+)'", code)}, {'Consumables', 'Armour'})       # the rest is ammo
-        self.assertEqual(code.count('ammo: true'), 2)
+        self.assertEqual(code.count('ammo: true'), 3)
         self.assertIn("S.keep['rf-list'] ?? S.tab === 'wardrobe'", code)                       # open in the trunk view until it is closed
 
     def test_every_language(self):

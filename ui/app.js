@@ -17879,9 +17879,10 @@
   }
   // REFILL EVERYTHING: ammo, missing ammo types, consumables, the parachute and armour in one press, for both or for one.
   // Each is the pick its own page makes (Fill all ammo, Add all missing, Fill all consumables, Fill armour), so the engine
-  // checks it as ever. Minigun ammo stays a pick of its own. What no player has confirmed on a console (exp: the packs, a
+  // checks it as ever. A grenade, sticky bomb, Molotov or Flash Grenade used up is gone from the save with its weapon, so it is
+  // added as the weapon it is (guns.py), full. Minigun ammo stays a pick of its own. What no player has confirmed on a console (exp: the packs, a
   // parachute to add, the non-lethal ammo types and the consumables marked so) goes along only with its box ticked (#1035)
-  const RF_PARTS = ['ammo', 'consumables', 'missingAmmo', 'world'];
+  const RF_PARTS = ['ammo', 'consumables', 'missingAmmo', 'world', 'guns'];
   const rfExp = () => !!S.keep['rf-exp'];
   function rfPlan(file, whos, all = rfExp()) {
     const D = S.detail[file], W = S.world[file], d = draftOf(file), out = [];
@@ -17897,6 +17898,11 @@
         out.push({who, kind: 'Consumables', cons: true, exp: x.experimental || (x.tool && x.state === 'add'), label: x.label, from: now, to: x.max, go: () => { d.consumables ||= {}; consSet(d, C, {...consWho(d.consumables[who]), [x.id]: 'max'}); }}); }
       for (const x of M && !M.problem ? M.missing : []) { if (x.byItself || x.type === 'minigun' || d.missingAmmo?.[who]?.includes(x.id) || room-- < 1) continue;
         out.push({who, ammo: true, exp: !!x.nonLethal, label: x.label, from: 0, to: x.full, go: () => { d.missingAmmo ||= {}; d.missingAmmo[who] = [...(d.missingAmmo[who] || []), x.id]; }}); }
+      const K = D.guns?.characters?.find(c => c.key === who);
+      for (const [mode, list] of K && !K.problem ? [['verified', K.offered], ['experimental', K.experimental]] : []) for (const x of list || []) {
+        if (!x.thrown || ['verified', 'experimental', 'copy'].some(m => gunModeList(d.guns, m, who).includes(x.id)) || room < 2) continue;      // the weapon and its ammo: two rows
+        room -= 2;
+        out.push({who, ammo: true, exp: mode === 'experimental', label: x.label, from: 0, to: x.ammo, go: () => { d.guns ||= {}; setGunPick(d, mode, who, [...gunModeList(d.guns, mode, who), x.id]); }}); }
       const V = W?.player?.characters?.find(c => c.key === who)?.vest, w = d.world?.[who] || {};
       if (V?.state === 'can_add' && !w.vest && !w.wearVest && !w.removeVest) out.push({who, kind: 'Armour', label: T('Bulletproof vest'), from: 0, to: W.player.vestArmour, go: () => { d.world[who] = {...(d.world[who] || {}), vest: true}; }});
       const L = V?.spare, free = L && !L.problem ? L.max - L.have : 0;      // the locker's spare vests (#1035)
